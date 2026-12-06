@@ -204,13 +204,17 @@ def handle_batch_vanilla_extract() -> Optional[str]:
                 attrs = {"IfModActive": package_id} if package_id else {}
                 total_entries.append((safe_name, attrs, comment_first))
             else:
+                from utils.path_utils import strip_version_dir_segments
+
                 seen_out: Set[str] = set()
-                for i, path in enumerate(ordered_paths):
+                first_kept = True
+                for path in ordered_paths:
                     path_norm = (path or "").strip().replace("\\", "/")
                     if path_norm in ("", "/", "."):
-                        out_path = safe_name
+                        flat = ""
                     else:
-                        out_path = f"{safe_name}/{path_norm}"
+                        flat = strip_version_dir_segments(path_norm)
+                    out_path = safe_name if not flat else f"{safe_name}/{flat}"
                     if out_path in seen_out:
                         continue
                     seen_out.add(out_path)
@@ -218,8 +222,9 @@ def handle_batch_vanilla_extract() -> Optional[str]:
                     if not attrs and package_id:
                         attrs = {"IfModActive": package_id}
                     total_entries.append(
-                        (out_path, attrs, comment_first if i == 0 else None)
+                        (out_path, attrs, comment_first if first_kept else None)
                     )
+                    first_kept = False
         xml_path = generate_total_load_folders_xml(
             str(output_base_path),
             batch_version,

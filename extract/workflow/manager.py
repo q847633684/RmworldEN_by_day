@@ -43,6 +43,60 @@ from .rel_path_converter import (
 )
 
 
+def _resolve_en_language(language: Optional[str] = None) -> str:
+    if language:
+        return language
+    try:
+        return UserConfigManager.get_instance().language_config.get_value(
+            "en_language", "English"
+        )
+    except Exception:
+        return "English"
+
+
+def _lang_subdir_has_xml(content_root: Path, language: str, subdir: str) -> bool:
+    """Languages/<language>/<subdir> 下是否有 xml（语言名不区分大小写）。"""
+    languages = content_root / "Languages"
+    if not languages.is_dir():
+        return False
+    lang_lower = language.lower()
+    for lang_dir in languages.iterdir():
+        if not lang_dir.is_dir() or lang_dir.name.lower() != lang_lower:
+            continue
+        target = lang_dir / subdir
+        if target.is_dir() and any(target.rglob("*.xml")):
+            return True
+    return False
+
+
+def inspect_content_root_sources(
+    content_root: str, language: Optional[str] = None
+) -> Dict[str, bool]:
+    """
+    检查内容根是否具备可提取源：
+    - defs: 直接子目录 Defs
+    - keyed / definjected: Languages/<en>/Keyed 或 DefInjected 含 xml
+    """
+    root = Path(content_root)
+    en = _resolve_en_language(language)
+    config = UserConfigManager.get_instance()
+    keyed_name = config.language_config.get_value("keyed_dir", "Keyed")
+    di_name = config.language_config.get_value("definjected_dir", "DefInjected")
+    return {
+        "defs": (root / DEFS_DIR).is_dir(),
+        "keyed": _lang_subdir_has_xml(root, en, keyed_name),
+        "definjected": _lang_subdir_has_xml(root, en, di_name),
+    }
+
+
+def content_root_has_extractable_source(
+    content_root: str, language: Optional[str] = None
+) -> bool:
+    """内容根是否有 Defs 或英文 Keyed/DefInjected（可提取）。"""
+    kinds = inspect_content_root_sources(content_root, language)
+    return bool(kinds["defs"] or kinds["keyed"] or kinds["definjected"])
+
+
 def find_content_roots(
     base_path: str, language: Optional[str] = None
 ) -> List[str]:
@@ -67,13 +121,7 @@ def find_content_roots(
             roots.add(p.parent)
     # 2) 含 Languages/<lang>/Keyed 或 DefInjected 的目录（Keyed 与 Defs 同逻辑：在哪就在同目录下 Languages）
     config = UserConfigManager.get_instance()
-    if language is None:
-        try:
-            language = config.language_config.get_value(
-                "en_language", "English"
-            )
-        except Exception:
-            language = "English"
+    language = _resolve_en_language(language)
     keyed_dir_name = config.language_config.get_value("keyed_dir", "Keyed")
     definjected_dir_name = config.language_config.get_value(
         "definjected_dir", "DefInjected"
@@ -854,13 +902,6 @@ class TemplateManager:
                 output_file.parent.mkdir(parents=True, exist_ok=True)
                 root = processor.create_element("LanguageData")
 
-            # 本批已迁入新路径的 key：旧路径过时项才允许物理删除
-            migrated_keys = {
-                it[0]
-                for it in merged
-                if len(it) > 5 and "已迁入原译文" in (it[5] or "")
-            }
-
             # 更新或添加翻译条目
             for key, test, _, _, en_test, history in sorted(items, key=lambda x: x[0]):
                 # 清理标签名：保留连字符（defName 可含连字符如 TM_Mecha-Golem_EarthCoreHD），其余非法字符替换为点
@@ -869,10 +910,10 @@ class TemplateManager:
                     clean_key = "_" + clean_key
 
                 hist_text = (history or "").strip()
-                # 仅删除：重复 key，或「过时且同 key 已迁入新文件」；
-                # 普通过时只写注释，避免空内容根把全部中文误删
+                # 删除：重复 key、过时 key（含已迁入新路径的旧项）。
+                # 「未识别字段，谨慎删除」仍只标注释不删，避免误伤。
                 should_delete = ("重复key，需删除" in hist_text) or (
-                    "过时key，需删除" in hist_text and key in migrated_keys
+                    "过时key，需删除" in hist_text
                 )
 
                 # 查找现有元素

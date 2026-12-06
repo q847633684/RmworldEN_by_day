@@ -8,6 +8,7 @@ RimWorld 翻译提取主处理器
 - 错误处理和日志记录
 """
 
+import shutil
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 from user_config import UserConfigManager
@@ -24,15 +25,52 @@ from utils.path_utils import (
     compute_scan_labels_for_roots,
     normalize_slashes,
     rel_path_str,
+    strip_version_dir_segments,
 )
 from extract.utils.merger import dedupe_translations_by_key
 from utils.load_folders import get_load_folders_versions, get_version_dirs_from_fs
 from .manager import (
     TemplateManager,
+    content_root_has_extractable_source,
     generate_load_folders_xml,
     get_content_roots_from_load_folders,
+    inspect_content_root_sources,
 )
 from .interaction import InteractionManager
+
+
+def _prune_output_definjected(output_dir: str, output_language: str) -> bool:
+    """删除输出内容根下 Languages/<lang>/DefInjected（源无 Defs/英文 DI 时避免与版本目录重复）。"""
+    config = UserConfigManager.get_instance()
+    lang_dir = config.language_config.get_language_dir(output_dir, output_language)
+    di_name = config.language_config.get_value("definjected_dir", "DefInjected")
+    di_dir = Path(lang_dir) / di_name
+    if not di_dir.is_dir():
+        return False
+    shutil.rmtree(di_dir, ignore_errors=True)
+    return True
+
+
+def _filter_extractable_root_groups(
+    root_groups: List[Tuple[List[str], str]], en_language: str
+) -> List[Tuple[List[str], str]]:
+    """去掉无 Defs/英文 Keyed/DefInjected 的内容根；整组空则丢弃。"""
+    filtered: List[Tuple[List[str], str]] = []
+    for roots, export_rel in root_groups:
+        kept = [
+            r
+            for r in roots
+            if content_root_has_extractable_source(r, en_language)
+        ]
+        skipped = [r for r in roots if r not in kept]
+        for r in skipped:
+            label = export_rel if export_rel else "/"
+            ui.print_info(
+                f"跳过空内容根 {label}（无 Defs / 英文 Keyed / 英文 DefInjected）"
+            )
+        if kept:
+            filtered.append((kept, export_rel))
+    return filtered
 
 
 def _short_csv_basename(mod_name: str, export_rel: str) -> str:
@@ -155,9 +193,8 @@ def handle_extract(
             ui.print_error("未找到 Defs 或 Languages 目录，请确认模组路径正确")
             return None
 
-        # 3. 构建 root_groups：按 LoadFolders 每条路径各自导出，保留相对目录结构
-        #    旧逻辑会把所有无 IfModActive 的路径合并进根 Languages，导致 Base/1.6/Common
-        #    等目录被压扁，与原模组 LoadFolders 不一致。
+        # 3. 构建 root_groups：按 LoadFolders 路径导出，但剥掉纯版本号段（1.6/1.7），
+        #    因汉化包外层已有版本槽；相同扁平路径的多个源内容根合并到同一输出目录。
         scan_base_path = Path(scan_base).resolve()
 
         def _export_rel_for(full_path: str) -> str:
@@ -166,25 +203,34 @@ def handle_extract(
                     "\\", "/"
                 )
             except (ValueError, OSError):
-                return Path(full_path).name or ""
+                rel = Path(full_path).name or ""
             if rel in ("", ".", "/"):
                 return ""
-            return rel
+            return strip_version_dir_segments(rel)
 
         if load_folders_entries is not None:
-            root_groups = []
+            grouped: dict = {}
+            group_order: list = []
             for full_path, _attrs in load_folders_entries:
-                root_groups.append(([full_path], _export_rel_for(full_path)))
+                export_rel = _export_rel_for(full_path)
+                if export_rel not in grouped:
+                    grouped[export_rel] = []
+                    group_order.append(export_rel)
+                if full_path not in grouped[export_rel]:
+                    grouped[export_rel].append(full_path)
+            root_groups = [(grouped[rel], rel) for rel in group_order]
         else:
-            # 无 LoadFolders：版本目录与根目录分开导出（若同时存在），不再合并压扁
-            root_groups = []
-            seen_export: set = set()
+            # 无 LoadFolders：版本目录剥掉版本号后与根合并到同一输出
+            grouped = {}
+            group_order = []
             for full_path in content_roots:
                 export_rel = _export_rel_for(full_path)
-                if export_rel in seen_export:
-                    continue
-                seen_export.add(export_rel)
-                root_groups.append(([full_path], export_rel))
+                if export_rel not in grouped:
+                    grouped[export_rel] = []
+                    group_order.append(export_rel)
+                if full_path not in grouped[export_rel]:
+                    grouped[export_rel].append(full_path)
+            root_groups = [(grouped[rel], rel) for rel in group_order]
             if not root_groups:
                 root_groups = [(content_roots, "")]
         num_groups = len(root_groups)
@@ -193,7 +239,7 @@ def handle_extract(
         )
         if multi_group_or_merge:
             ui.print_success(
-                f"共 {num_groups} 个导出组，按 LoadFolders/版本路径分别导出到对应子目录"
+                f"共 {num_groups} 个导出组（已剥版本号目录），按扁平路径导出"
             )
             for roots, export_rel in root_groups:
                 if export_rel:
@@ -204,6 +250,14 @@ def handle_extract(
         # 创建模板管理器和交互管理器
         template_manager = TemplateManager()
         interaction_manager = InteractionManager()
+        en_language = config.language_config.get_value("en_language", "English")
+
+        # 跳过无 Defs / 英文 Keyed / 英文 DefInjected 的内容根（避免根 Languages 与版本目录重复）
+        root_groups = _filter_extractable_root_groups(root_groups, en_language)
+        num_groups = len(root_groups)
+        if not root_groups:
+            ui.print_error("所有内容根均无可提取的 Defs/英文 Keyed/DefInjected")
+            return None
 
         if not batch_mode:
             ui.print_info("=== 开始智能提取模板 ===")
@@ -253,6 +307,18 @@ def handle_extract(
                     return False
                 except (ValueError, TypeError):
                     return True
+
+            def _after_root_extract(roots: List[str], output_dir: str) -> None:
+                """整组源都无 Defs/英文 DI 时，清掉该输出根下 DefInjected，只留 Keyed。"""
+                kinds_list = [
+                    inspect_content_root_sources(r, import_language) for r in roots
+                ]
+                if any(k["defs"] or k["definjected"] for k in kinds_list):
+                    return
+                if _prune_output_definjected(output_dir, output_language):
+                    ui.print_info(
+                        "已移除该内容根输出中的 DefInjected（源仅 Keyed / 无 Defs）"
+                    )
 
             multi_root_external = num_groups > 1 and _is_external_output(chosen_output_dir, mod_dir)
             groups_with_content: List[str] = []  # export_rel 列表，用于生成 LoadFolders.xml
@@ -331,6 +397,7 @@ def handle_extract(
                             )
                             if xml_path:
                                 ui.print_info(f"LoadFolders.xml → {xml_path}")
+                        _after_root_extract(roots, output_dir)
                         return (csv_path, mod_dir)
                 elif conflict_resolution == "incremental":
                     if len(roots) > 1:
@@ -390,10 +457,12 @@ def handle_extract(
                                 )
                                 if xml_path:
                                     ui.print_info(f"LoadFolders.xml → {xml_path}")
+                            _after_root_extract(roots, output_dir)
                             return (csv_path, mod_dir)
                     else:
                         ui.print_info("新增模式：无缺少 key")
                         if num_groups == 1 and len(roots) == 1:
+                            _after_root_extract(roots, output_dir)
                             return None
                 elif conflict_resolution in ["rebuild", "new"]:
                     language_dir = config.language_config.get_language_dir(
@@ -461,10 +530,14 @@ def handle_extract(
                             )
                             if xml_path:
                                 ui.print_info(f"LoadFolders.xml → {xml_path}")
+                        _after_root_extract(roots, output_dir)
                         return (csv_path, mod_dir)
                 else:
                     ui.print_info(f"无效的冲突处理方式: {conflict_resolution}")
                     return None
+
+                # 源仅 Keyed、无 Defs/英文 DI：去掉本输出根下残留 DefInjected，避免与版本目录重复
+                _after_root_extract(roots, output_dir)
 
             # 多组时汇总并返回；若为外部导出则用 groups_with_content 生成 LoadFolders.xml（批量模式不生成单独 xml）
             if num_groups > 1:

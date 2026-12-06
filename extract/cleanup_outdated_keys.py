@@ -69,10 +69,11 @@ def cleanup_mod_outdated_keys(
     language: str = None,
 ) -> Tuple[int, int]:
     """
-    清理指定模组语言目录下 DefInjected 与 Keyed 中的过时/重复 key。
+    清理指定目录下所有 Languages/<language> 中 DefInjected/Keyed 的过时/重复 key。
+    会递归包含 Mods/… 等多内容根。
 
     Args:
-        mod_dir: 模组根目录
+        mod_dir: 模组根或汉化包版本槽下的模组目录
         language: 语言目录名，默认从配置读取 cn_language
 
     Returns:
@@ -81,27 +82,62 @@ def cleanup_mod_outdated_keys(
     config = UserConfigManager.get_instance()
     if language is None:
         language = config.language_config.get_default_cn_language()
-    lang_dir = config.language_config.get_language_dir(mod_dir, language)
-    if not lang_dir.exists():
-        logger.warning("语言目录不存在: %s", lang_dir)
+    base = Path(mod_dir)
+    if not base.is_dir():
+        logger.warning("目录不存在: %s", mod_dir)
+        return 0, 0
+
+    lang_lower = language.lower()
+    lang_dirs = []
+    for p in base.rglob("Languages"):
+        if not p.is_dir() or p.name != "Languages":
+            continue
+        for child in p.iterdir():
+            if child.is_dir() and child.name.lower() == lang_lower:
+                lang_dirs.append(child)
+
+    if not lang_dirs:
+        # 兼容：直接就是 Languages/<lang>
+        direct = config.language_config.get_language_dir(mod_dir, language)
+        if direct.exists():
+            lang_dirs.append(Path(direct))
+
+    if not lang_dirs:
+        logger.warning("语言目录不存在: %s / Languages/%s", mod_dir, language)
         return 0, 0
 
     processor = XMLProcessor()
     total_deleted = 0
     files_modified = 0
+    di_name = config.language_config.get_value("definjected_dir", "DefInjected")
+    keyed_name = config.language_config.get_value("keyed_dir", "Keyed")
 
-    for subdir_name in (SUBDIR_TYPE_DEFINJECTED, SUBDIR_TYPE_KEYED):
-        subdir = config.language_config.get_language_subdir(mod_dir, language, subdir_name)
-        if not subdir.exists():
-            continue
-        for xml_path in subdir.rglob("*.xml"):
-            try:
-                n = _cleanup_one_file(processor, xml_path)
-                if n > 0:
-                    total_deleted += n
-                    files_modified += 1
-            except Exception as e:
-                logger.exception("清理文件时出错 %s: %s", xml_path, e)
+    for lang_dir in lang_dirs:
+        for subdir_name in (di_name, keyed_name, SUBDIR_TYPE_DEFINJECTED, SUBDIR_TYPE_KEYED):
+            subdir = lang_dir / subdir_name
+            if not subdir.is_dir():
+                continue
+            for xml_path in subdir.rglob("*.xml"):
+                try:
+                    n = _cleanup_one_file(processor, xml_path)
+                    if n > 0:
+                        total_deleted += n
+                        files_modified += 1
+                        # 删光后去掉空文件
+                        tree = processor.parse_xml(str(xml_path))
+                        if tree is not None:
+                            root = tree.getroot()
+                            has_elem = any(
+                                isinstance(getattr(c, "tag", None), str)
+                                for c in list(root)
+                            )
+                            if not has_elem:
+                                try:
+                                    xml_path.unlink()
+                                except OSError:
+                                    pass
+                except Exception as e:
+                    logger.exception("清理文件时出错 %s: %s", xml_path, e)
 
     return total_deleted, files_modified
 

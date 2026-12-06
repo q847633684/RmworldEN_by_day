@@ -5,15 +5,34 @@
 - 供 extract、import_template、batch 等模块复用
 """
 
+import re
 from pathlib import Path
 from typing import List, Union
 
 PathLike = Union[str, Path]
 
+# 纯版本号目录（1.5 / 1.6 / 1.7 …）；汉化包已有外层版本槽时可剥掉
+_VERSION_DIR_SEGMENT = re.compile(r"^\d+\.\d+$")
+
 
 def normalize_slashes(s: str) -> str:
     """将路径字符串中的反斜杠统一为正斜杠并 strip。"""
     return (s or "").strip().replace("\\", "/")
+
+
+def strip_version_dir_segments(rel: str) -> str:
+    """
+    去掉相对路径中的纯版本号段（如 1.6、1.7）。
+    例：'1.6' → ''；'1.6/Mods/Royalty' → 'Mods/Royalty'；'Mods/X' → 'Mods/X'
+    """
+    parts = [p for p in normalize_slashes(rel).split("/") if p and p != "."]
+    parts = [p for p in parts if not _VERSION_DIR_SEGMENT.match(p)]
+    return "/".join(parts)
+
+
+def is_version_dir_name(name: str) -> bool:
+    """目录名是否为纯版本号（1.6、1.7 等）。"""
+    return bool(name and _VERSION_DIR_SEGMENT.match(name.strip()))
 
 
 def resolve_path(p: PathLike) -> Path:

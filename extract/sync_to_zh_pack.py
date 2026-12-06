@@ -236,21 +236,34 @@ def _write_flat_language_data(
     dst.write_text("\n".join(lines), encoding="utf-8")
 
 
-def merge_file(src: Path, dst: Path) -> Tuple[int, int, int]:
+def merge_file(
+    src: Path, dst: Path
+) -> Tuple[int, int, int, List[Dict[str, str]]]:
     """
     将 src 模板合并到 dst（同名路径按 key 合并，不整文件覆盖）。
-    返回 (kept_zh, filled_new, total_keys_in_result)。
+    返回 (kept_zh, filled_new, total_keys_in_result, new_entries)。
+    new_entries: [{key, text, en, file}, ...] 本次新写入/补全的 key。
     """
+    new_entries: List[Dict[str, str]] = []
     dst.parent.mkdir(parents=True, exist_ok=True)
     if not dst.exists():
         shutil.copy2(src, dst)
         keys = parse_language_xml_robust(src)
-        return (0, len(keys), len(keys))
+        for k, (val, en) in keys.items():
+            new_entries.append(
+                {
+                    "key": k,
+                    "text": val or "",
+                    "en": en or val or "",
+                    "file": str(dst),
+                }
+            )
+        return (0, len(keys), len(keys), new_entries)
 
     src_map = parse_language_xml_robust(src)
     dst_map = parse_language_xml_robust(dst)
     if not src_map and not dst_map:
-        return (0, 0, 0)
+        return (0, 0, 0, new_entries)
 
     dst_text = dst.read_text(encoding="utf-8", errors="ignore")
     src_text = src.read_text(encoding="utf-8", errors="ignore")
@@ -261,11 +274,29 @@ def merge_file(src: Path, dst: Path) -> Tuple[int, int, int]:
     if complex_xml and dst_cjk >= 3:
         missing = {k: v for k, v in src_map.items() if k not in dst_map}
         filled = _append_missing_flat_keys(dst, missing)
-        return (len(dst_map), filled, len(dst_map) + filled)
+        for k, (val, en) in missing.items():
+            new_entries.append(
+                {
+                    "key": k,
+                    "text": val or "",
+                    "en": en or val or "",
+                    "file": str(dst),
+                }
+            )
+        return (len(dst_map), filled, len(dst_map) + filled, new_entries)
 
     if complex_xml and dst_cjk < 3:
         shutil.copy2(src, dst)
-        return (0, len(src_map), len(src_map))
+        for k, (val, en) in src_map.items():
+            new_entries.append(
+                {
+                    "key": k,
+                    "text": val or "",
+                    "en": en or val or "",
+                    "file": str(dst),
+                }
+            )
+        return (0, len(src_map), len(src_map), new_entries)
 
     # 扁平合并：并集，已有中文优先，避免同名文件互相覆盖丢 key
     kept = 0
@@ -279,31 +310,43 @@ def merge_file(src: Path, dst: Path) -> Tuple[int, int, int]:
             kept += 1
         elif key in src_map:
             merged[key] = (src_val, src_en)
-            if key in dst_map:
-                filled += 1
-            else:
-                filled += 1
+            filled += 1
+            if key not in dst_map or not looks_translated(dst_val, dst_en or src_en):
+                new_entries.append(
+                    {
+                        "key": key,
+                        "text": src_val or "",
+                        "en": src_en or src_val or "",
+                        "file": str(dst),
+                    }
+                )
         else:
             merged[key] = (dst_val, dst_en)
             kept += 1
 
     _write_flat_language_data(dst, merged)
-    return (kept, filled, len(merged))
+    return (kept, filled, len(merged), new_entries)
 
 
-def sync_mod(extract_mod_dir: Path, zh_folder: Path) -> Dict[str, int]:
-    stats = {"files": 0, "kept": 0, "filled": 0, "keys": 0}
+def sync_mod(extract_mod_dir: Path, zh_folder: Path) -> Dict[str, object]:
+    stats: Dict[str, object] = {
+        "files": 0,
+        "kept": 0,
+        "filled": 0,
+        "keys": 0,
+        "new_entries": [],
+    }
     lang_files = list(iter_lang_files(extract_mod_dir))
     for src in lang_files:
         dst = dest_lang_path(extract_mod_dir, src, zh_folder)
         if not dst:
             continue
-        # 若多个内容根产生同名文件，后面的合并进已有 dst
-        kept, filled, total = merge_file(src, dst)
-        stats["files"] += 1
-        stats["kept"] += kept
-        stats["filled"] += filled
-        stats["keys"] += total
+        kept, filled, total, new_entries = merge_file(src, dst)
+        stats["files"] = int(stats["files"]) + 1
+        stats["kept"] = int(stats["kept"]) + kept
+        stats["filled"] = int(stats["filled"]) + filled
+        stats["keys"] = int(stats["keys"]) + total
+        stats["new_entries"] = list(stats["new_entries"]) + new_entries  # type: ignore
     return stats
 
 
@@ -347,19 +390,43 @@ def main(argv: Optional[List[str]] = None) -> int:
         dest = zh_root / folder.replace("/", "\\")
         dest.mkdir(parents=True, exist_ok=True)
         stats = sync_mod(src_dir, dest)
+        new_entries = list(stats.pop("new_entries", []))
         report.append(
             {
                 "packageId": pkg,
                 "status": "ok",
                 "zh_folder": folder,
                 **stats,
+                "new_count": len(new_entries),
+                "new_entries": new_entries,
             }
         )
-        print(f"[OK] {pkg} -> {folder} files={stats['files']} kept={stats['kept']} filled={stats['filled']}")
+        print(
+            f"[OK] {pkg} -> {folder} files={stats['files']} "
+            f"kept={stats['kept']} filled={stats['filled']} new={len(new_entries)}"
+        )
 
     out_report = zh_root / "_sync_report.json"
     out_report.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    # 另存一份「仅新增」摘要，方便查看
+    new_only = []
+    for item in report:
+        if item.get("status") != "ok":
+            continue
+        for e in item.get("new_entries") or []:
+            new_only.append(
+                {
+                    "packageId": item["packageId"],
+                    "zh_folder": item.get("zh_folder"),
+                    **e,
+                }
+            )
+    new_path = zh_root / "_sync_new_keys.json"
+    new_path.write_text(
+        json.dumps(new_only, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
     print(f"Report: {out_report}")
+    print(f"New keys: {len(new_only)} -> {new_path}")
     return 0
 
 

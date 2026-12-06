@@ -22,11 +22,12 @@ def test_merge_file_union_keeps_both_sides(tmp_path: Path):
     src = tmp_path / "src" / "Keys.xml"
     _write_lang(dst, [("OldKey", "Old", "旧键")])
     _write_lang(src, [("NewKey", "New", "New")])
-    kept, filled, total = merge_file(src, dst)
+    kept, filled, total, new_entries = merge_file(src, dst)
     text = dst.read_text(encoding="utf-8")
     assert "OldKey" in text and "旧键" in text
     assert "NewKey" in text
     assert total >= 2
+    assert any(e["key"] == "NewKey" for e in new_entries)
 
 
 def test_merge_file_prefers_existing_chinese(tmp_path: Path):

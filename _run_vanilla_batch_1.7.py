@@ -1,8 +1,10 @@
-"""非交互批量提取 Vanilla 前缀模组 → 临时目录（1.7）。"""
+"""非交互批量提取 Vanilla 前缀模组 → Steam Vanilla-Expanded-ZH\\1.7。"""
 from __future__ import annotations
 
+import xml.etree.ElementTree as ET
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
+from xml.dom import minidom
 
 from extract.batch_extract import (
     DEFAULT_WORKSHOP_CONTENT,
@@ -15,9 +17,35 @@ from utils.rimworld_about import (
 )
 
 BATCH_VERSION = "1.7"
-OUTPUT_BASE = Path(r"C:\Users\21061\Desktop\vanilla_extract_out_1.7")
+ZH_PACK = Path(
+    r"C:\Program Files (x86)\Steam\steamapps\common\RimWorld\Mods\Vanilla-Expanded-ZH"
+)
+OUTPUT_BASE = ZH_PACK / BATCH_VERSION
 MAX_WORKERS = 4
-LOG = Path(r"C:\Users\21061\Desktop\RmworldEN_by_day\logs\vanilla_batch_1.7_rerun.log")
+LOG = Path(r"C:\Users\21061\Desktop\RmworldEN_by_day\logs\vanilla_batch_1.7_steam.log")
+
+
+def _write_pack_root_load_folders(total_entries: list) -> Path:
+    """写入汉化包根 LoadFolders.xml，路径加上版本槽前缀。"""
+    root = ET.Element("loadFolders")
+    ver = ET.SubElement(root, f"v{BATCH_VERSION}")
+    for out_path, attrs, comment in total_entries:
+        if comment:
+            ver.append(ET.Comment(comment.replace("<!--", "").replace("-->", "").strip()))
+        li = ET.SubElement(ver, "li")
+        for k, v in (attrs or {}).items():
+            if v:
+                li.set(k, v)
+        path_norm = (out_path or "").strip().replace("\\", "/").strip("/")
+        li.text = f"{BATCH_VERSION}/{path_norm}" if path_norm else BATCH_VERSION
+
+    rough = ET.tostring(root, encoding="utf-8")
+    parsed = minidom.parseString(rough)
+    pretty = parsed.toprettyxml(indent="  ", encoding="utf-8")
+    # minidom 会带多余空行；保持可读即可
+    out = ZH_PACK / "LoadFolders.xml"
+    out.write_bytes(pretty)
+    return out
 
 
 def main() -> int:
@@ -75,13 +103,17 @@ def main() -> int:
                 attrs = {"IfModActive": package_id} if package_id else {}
                 total_entries.append((safe_name, attrs, comment_first))
             else:
+                from utils.path_utils import strip_version_dir_segments
+
                 seen_out: set[str] = set()
-                for i, path in enumerate(ordered_paths):
+                first_kept = True
+                for path in ordered_paths:
                     path_norm = (path or "").strip().replace("\\", "/")
                     if path_norm in ("", "/", "."):
-                        out_path = safe_name
+                        flat = ""
                     else:
-                        out_path = f"{safe_name}/{path_norm}"
+                        flat = strip_version_dir_segments(path_norm)
+                    out_path = safe_name if not flat else f"{safe_name}/{flat}"
                     if out_path in seen_out:
                         continue
                     seen_out.add(out_path)
@@ -89,20 +121,25 @@ def main() -> int:
                     if not attrs and package_id:
                         attrs = {"IfModActive": package_id}
                     total_entries.append(
-                        (out_path, attrs, comment_first if i == 0 else None)
+                        (out_path, attrs, comment_first if first_kept else None)
                     )
+                    first_kept = False
         xml_path = generate_total_load_folders_xml(
             str(OUTPUT_BASE), BATCH_VERSION, total_entries
         )
-        msg = f"LoadFolders -> {xml_path}"
+        msg = f"LoadFolders (1.7 slot) -> {xml_path}"
         lines.append(msg)
         print(msg, flush=True)
 
-    # 抽查 Achievements 命名
+        pack_lf = _write_pack_root_load_folders(total_entries)
+        msg = f"LoadFolders (pack root) -> {pack_lf}"
+        lines.append(msg)
+        print(msg, flush=True)
+
+    # 抽查 Achievements 命名（扁平：无内层 1.7）
     ach = (
         OUTPUT_BASE
         / "Vanilla Achievements Expanded"
-        / "1.7"
         / "Languages"
         / "ChineseSimplified"
         / "DefInjected"
