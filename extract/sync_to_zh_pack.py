@@ -12,6 +12,11 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Dict, Iterable, List, Optional, Tuple
 
+from extract.utils.language_xml_io import (
+    parse_language_xml_entries,
+    write_language_data,
+)
+
 # packageId -> rjw-zh 相对内容根（位于汉化包内）
 PACKAGE_TO_ZH_FOLDER = {
     "rim.job.world": "1.6/RJW",
@@ -95,44 +100,8 @@ def parse_language_xml(path: Path) -> Dict[str, Tuple[str, Optional[str]]]:
 
 
 def parse_language_xml_robust(path: Path) -> Dict[str, Tuple[str, Optional[str]]]:
-    """更稳健：按文本扫描 EN 注释 + 元素。"""
-    raw = path.read_text(encoding="utf-8", errors="ignore")
-    # 去掉声明后解析，同时用正则收集 EN 注释与紧随 key
-    out: Dict[str, Tuple[str, Optional[str]]] = {}
-    try:
-        # 先用 ET 拿值
-        tree = ET.parse(path)
-        root = tree.getroot()
-    except ET.ParseError:
-        return out
-
-    # 用正则按文档顺序取 EN 注释
-    en_comments = []
-    for m in re.finditer(r"<!--\s*EN:\s*(.*?)\s*-->", raw, flags=re.S):
-        en_comments.append(re.sub(r"\s+", " ", m.group(1)).strip())
-
-    # 再按顺序遍历元素，给每个可翻译节点挂注释（尽力）
-    idx = 0
-    for node in root.iter():
-        if not isinstance(node.tag, str):
-            continue
-        key = _local(node.tag)
-        if key in ("", "LanguageData") or node is root:
-            continue
-        # 跳过嵌套过深的容器：只要有直接文本或 li 子节点
-        has_li = any(_local(c.tag) == "li" for c in list(node) if isinstance(c.tag, str))
-        if list(node) and not has_li and (node.text or "").strip() == "":
-            continue
-        if has_li:
-            # 列表型：整段序列化为多个 key.li 不在此扁平合并；保留原文件级合并策略
-            continue
-        text = (node.text or "").strip()
-        en = en_comments[idx] if idx < len(en_comments) else None
-        # 仅对叶子字段（无子元素）建立索引
-        if not list(node):
-            out[key] = (text, en)
-            idx += 1
-    return out
+    """解析 LanguageData（含 flat_with_li 的 container.<li> → key.N）。"""
+    return parse_language_xml_entries(path)
 
 
 def looks_translated(text: str, en: Optional[str]) -> bool:
@@ -192,33 +161,15 @@ def dest_lang_path(extract_mod_dir: Path, src: Path, zh_folder: Path) -> Optiona
     return zh_folder / prefix / "Languages" / "ChineseSimplified" / Path(after)
 
 
-def _xml_escape(text: str) -> str:
-    return (
-        (text or "")
-        .replace("--", "—")
-        .replace("&", "&amp;")
-        .replace("<", "&lt;")
-        .replace(">", "&gt;")
-    )
-
-
 def _append_missing_flat_keys(
     dst: Path, missing: Dict[str, Tuple[str, Optional[str]]]
 ) -> int:
-    """在已有 LanguageData 文件末尾补缺扁平 key，避免同名路径覆盖丢译。"""
+    """补缺 key：整文件按 flat_with_li 重写，避免列表项被写成裸标签。"""
     if not missing:
         return 0
-    text = dst.read_text(encoding="utf-8", errors="ignore")
-    marker = "</LanguageData>"
-    if marker not in text:
-        return 0
-    lines: List[str] = []
-    for key, (val, en) in sorted(missing.items()):
-        en_show = en or val
-        lines.append(f"  <!--EN: {_xml_escape(en_show)}-->")
-        lines.append(f"  <{key}>{_xml_escape(val)}</{key}>")
-    block = "\n".join(lines) + "\n"
-    dst.write_text(text.replace(marker, block + marker, 1), encoding="utf-8")
+    current = parse_language_xml_entries(dst)
+    current.update(missing)
+    write_language_data(dst, current)
     return len(missing)
 
 
@@ -226,14 +177,94 @@ def _write_flat_language_data(
     dst: Path,
     merged: Dict[str, Tuple[str, Optional[str]]],
 ) -> None:
-    lines = ['<?xml version="1.0" encoding="utf-8"?>', "<LanguageData>"]
-    for key, (val, en) in sorted(merged.items()):
-        en_show = en or val
-        lines.append(f"  <!--EN: {_xml_escape(en_show)}-->")
-        lines.append(f"  <{key}>{_xml_escape(val)}</{key}>")
-    lines.append("</LanguageData>")
-    lines.append("")
-    dst.write_text("\n".join(lines), encoding="utf-8")
+    """写回 LanguageData（列表 key 使用容器 + <li>）。"""
+    write_language_data(dst, merged)
+
+
+def resolve_aggregated_definjected_dir(def_type_dir: Path) -> Dict[str, int]:
+    """
+    同一 DefInjected/<DefType>/ 下若同时存在旧聚合文件 <DefType>.xml
+    与按源 Defs basename 拆分的新文件：把聚合文件中的中文迁入新文件后删除聚合文件。
+    """
+    stats = {"migrated_keys": 0, "updated_files": 0, "deleted_agg": 0}
+    if not def_type_dir.is_dir():
+        return stats
+    def_type = def_type_dir.name
+    agg = def_type_dir / f"{def_type}.xml"
+    if not agg.is_file():
+        return stats
+    others = sorted(
+        p for p in def_type_dir.glob("*.xml") if p.resolve() != agg.resolve()
+    )
+    if not others:
+        return stats
+
+    agg_map = parse_language_xml_robust(agg)
+    if not agg_map:
+        return stats
+
+    # key -> 最适合落入的新文件（按该文件已有 key 的重叠优先）
+    other_maps = {p: parse_language_xml_robust(p) for p in others}
+    key_owner: Dict[str, Path] = {}
+    for path, mp in other_maps.items():
+        for k in mp:
+            # 多个新文件都有同一 key 时保留先到的
+            key_owner.setdefault(k, path)
+
+    # 聚合里有、新文件都没有的 key：并入与聚合重叠最多的那个新文件
+    overlap_counts = {
+        p: sum(1 for k in mp if k in agg_map) for p, mp in other_maps.items()
+    }
+    default_target = max(others, key=lambda p: (overlap_counts.get(p, 0), -len(p.name)))
+
+    changed_files: Dict[Path, Dict[str, Tuple[str, Optional[str]]]] = {
+        p: dict(mp) for p, mp in other_maps.items()
+    }
+
+    for key, (agg_val, agg_en) in agg_map.items():
+        target = key_owner.get(key, default_target)
+        cur_map = changed_files[target]
+        cur_val, cur_en = cur_map.get(key, ("", None))
+        if key in cur_map and looks_translated(cur_val, cur_en or agg_en):
+            continue
+        if looks_translated(agg_val, agg_en):
+            cur_map[key] = (agg_val, agg_en or cur_en)
+            stats["migrated_keys"] += 1
+        elif key not in cur_map:
+            cur_map[key] = (agg_val, agg_en)
+            stats["migrated_keys"] += 1
+
+    for path, mp in changed_files.items():
+        if mp != other_maps[path]:
+            _write_flat_language_data(path, mp)
+            stats["updated_files"] += 1
+
+    try:
+        agg.unlink()
+        stats["deleted_agg"] = 1
+    except OSError:
+        pass
+    return stats
+
+
+def resolve_aggregated_definjected_tree(root: Path) -> Dict[str, int]:
+    """递归处理 root 下所有 DefInjected/<DefType>/ 的旧聚合文件。"""
+    total = {"migrated_keys": 0, "updated_files": 0, "deleted_agg": 0, "dirs": 0}
+    if not root.is_dir():
+        return total
+    for di in root.rglob("DefInjected"):
+        if not di.is_dir() or di.name != "DefInjected":
+            continue
+        for def_type_dir in di.iterdir():
+            if not def_type_dir.is_dir():
+                continue
+            st = resolve_aggregated_definjected_dir(def_type_dir)
+            if st["deleted_agg"] or st["migrated_keys"] or st["updated_files"]:
+                total["dirs"] += 1
+                total["migrated_keys"] += st["migrated_keys"]
+                total["updated_files"] += st["updated_files"]
+                total["deleted_agg"] += st["deleted_agg"]
+    return total
 
 
 def merge_file(
@@ -335,6 +366,7 @@ def sync_mod(extract_mod_dir: Path, zh_folder: Path) -> Dict[str, object]:
         "filled": 0,
         "keys": 0,
         "new_entries": [],
+        "resolved_agg": {},
     }
     lang_files = list(iter_lang_files(extract_mod_dir))
     for src in lang_files:
@@ -347,18 +379,36 @@ def sync_mod(extract_mod_dir: Path, zh_folder: Path) -> Dict[str, object]:
         stats["filled"] = int(stats["filled"]) + filled
         stats["keys"] = int(stats["keys"]) + total
         stats["new_entries"] = list(stats["new_entries"]) + new_entries  # type: ignore
+    # 旧 DefType.xml 与新 basename 并存时：迁中文并删聚合文件
+    stats["resolved_agg"] = resolve_aggregated_definjected_tree(zh_folder)
     return stats
 
 
 def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--extract-root", required=True)
-    ap.add_argument("--zh-root", required=True)
+    ap.add_argument("--extract-root", help="提取输出根目录")
+    ap.add_argument("--zh-root", required=True, help="汉化包根目录")
     ap.add_argument("--manifest", help="extract_manifest.json；没有则扫描 extract-root 子目录名=packageId")
+    ap.add_argument(
+        "--resolve-agg-only",
+        action="store_true",
+        help="仅清理 DefInjected 下旧 DefType.xml 与新 basename 并存问题，不跑同步",
+    )
     args = ap.parse_args(argv)
 
-    extract_root = Path(args.extract_root)
     zh_root = Path(args.zh_root)
+    if args.resolve_agg_only:
+        st = resolve_aggregated_definjected_tree(zh_root)
+        print(
+            f"resolve-agg: dirs={st['dirs']} migrated_keys={st['migrated_keys']} "
+            f"updated_files={st['updated_files']} deleted_agg={st['deleted_agg']}"
+        )
+        return 0
+
+    if not args.extract_root:
+        ap.error("--extract-root is required unless --resolve-agg-only")
+
+    extract_root = Path(args.extract_root)
     mods: List[Tuple[str, Path]] = []
     if args.manifest and Path(args.manifest).is_file():
         data = json.loads(Path(args.manifest).read_text(encoding="utf-8"))
@@ -391,6 +441,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         dest.mkdir(parents=True, exist_ok=True)
         stats = sync_mod(src_dir, dest)
         new_entries = list(stats.pop("new_entries", []))
+        resolved = stats.pop("resolved_agg", {})
         report.append(
             {
                 "packageId": pkg,
@@ -399,11 +450,13 @@ def main(argv: Optional[List[str]] = None) -> int:
                 **stats,
                 "new_count": len(new_entries),
                 "new_entries": new_entries,
+                "resolved_agg": resolved,
             }
         )
         print(
             f"[OK] {pkg} -> {folder} files={stats['files']} "
-            f"kept={stats['kept']} filled={stats['filled']} new={len(new_entries)}"
+            f"kept={stats['kept']} filled={stats['filled']} new={len(new_entries)} "
+            f"agg_del={resolved.get('deleted_agg', 0)}"
         )
 
     out_report = zh_root / "_sync_report.json"

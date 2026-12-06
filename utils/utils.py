@@ -328,15 +328,7 @@ class XMLProcessor:
         Returns:
             Any: 注释对象
         """
-        cleaned_text = text.strip()
-
-        # XML注释不能包含 '--' 或以 '-' 结尾
-        # 替换 '--' 为 '—' (em dash) 或 '–' (en dash)
-        cleaned_text = cleaned_text.replace("--", "—")
-
-        # 如果以 '-' 结尾，添加空格
-        if cleaned_text.endswith("-"):
-            cleaned_text = cleaned_text + " "
+        cleaned_text = sanitize_xml_comment(text)
 
         if self.use_lxml:
             return etree.Comment(cleaned_text)
@@ -354,6 +346,19 @@ class XMLProcessor:
         parent.append(child)
 
     # ...existing code...
+
+
+def sanitize_xml_comment(text: str) -> str:
+    """XML 注释不得含 '--'、不得以 '-' 结尾；否则会提前结束注释并破坏文件。"""
+    if not isinstance(text, str):
+        text = str(text)
+    cleaned = text.strip()
+    # 连续替换：'---' / '----' 等都会被清掉
+    while "--" in cleaned:
+        cleaned = cleaned.replace("--", "—")
+    if cleaned.endswith("-"):
+        cleaned += " "
+    return cleaned
 
 
 def sanitize_xml(text: str) -> str:

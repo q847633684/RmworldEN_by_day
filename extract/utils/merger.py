@@ -188,10 +188,13 @@ class SmartMerger:
 
         def _target_rel(in_item: tuple) -> str:
             # 延迟导入避免循环依赖
-            from extract.workflow.rel_path_converter import source_defs_basename
+            from extract.workflow.rel_path_converter import (
+                normalize_definjected_type_folder,
+                source_defs_basename,
+            )
 
             key = in_item[0]
-            def_type = (
+            def_type = normalize_definjected_type_folder(
                 (in_item[5] if len(in_item) >= 6 else None)
                 or (key.split("/", 1)[0] if "/" in key else "")
             )
@@ -251,8 +254,9 @@ class SmartMerger:
                                 f"原中文: '{out_item[1]}', 无原英文；新英文: '{in_item[1]}', 更新于{today}",
                             ))
                         else:
+                            # 英文源变了：保留中文正文，只更新 EN 注释，避免合并时整文件被英文覆盖
                             merged.append((
-                                wk, in_item[1], *meta, in_item[1],
+                                wk, out_item[1], *meta, in_item[1],
                                 f"英文源已更新，待重新翻译；原译文: '{out_item[1]}', 原英文: '{out_item[4]}' -> 新英文: '{in_item[1]}', 更新于{today}",
                             ))
 
@@ -263,10 +267,20 @@ class SmartMerger:
             rel_path = _target_rel(in_item)
             wk = _write_key(key)
 
-            # 同 key 出现在旧文件名：迁入原中文，旧路径稍后标删除
+            # 同 key 出现在旧文件名 / 旧 DefType 复数目录：迁入原中文，旧路径稍后标删除
             donor = None
             if match_by_rel_path:
-                for out_mk, out_item in output_by_key.get(key, []):
+                candidates = list(output_by_key.get(key, []))
+                # ThingDefs/x.label vs ThingDef/x.label：按裸 key 再找一次
+                bare = key.split("/", 1)[-1] if "/" in key else key
+                if bare != key:
+                    for alt_key, items in output_by_key.items():
+                        alt_bare = (
+                            alt_key.split("/", 1)[-1] if "/" in str(alt_key) else alt_key
+                        )
+                        if alt_bare == bare and alt_key != key:
+                            candidates.extend(items)
+                for out_mk, out_item in candidates:
                     if out_mk in input_map or out_mk in migrated_output_keys:
                         continue
                     donor = (out_mk, out_item)
@@ -306,30 +320,28 @@ class SmartMerger:
             ))
 
         outdated_count = 0
-        _translation_fields: Set[str] = set()
-        try:
-            from user_config import UserConfigManager
-            _translation_fields = UserConfigManager.get_instance().system_config.get_translation_fields() or set()
-            _translation_fields = {f.lower() for f in _translation_fields if isinstance(f, str)}
-        except Exception:
-            pass
-
+        # 输出有、本次输入没有：一律标删除并在写回时去掉。
+        # 旧逻辑对「末段不在 translation_fields」标「谨慎删除」且不删——Keyed 几乎全部命中，
+        # 导致批量合并进汉化包时过时 key 一直残留；单个选「新建」会整目录重写所以看起来正常。
         for map_key, out_items in output_map.items():
             if input_map.get(map_key) is not None:
                 continue
-            key = out_items[0][0] if out_items else (map_key[0] if isinstance(map_key, tuple) else map_key)
-            field = key.split(".")[-1].strip() if "." in key else key.strip()
-            field_lower = (field or "").lower()
-            # 已迁入新文件的旧路径：一律删除；其余按字段识别
-            if map_key in migrated_output_keys:
-                history_outdated = "过时key，需删除"
-            elif field_lower in _translation_fields:
-                history_outdated = "过时key，需删除"
-            else:
-                history_outdated = "未识别字段，谨慎删除"
+            key = out_items[0][0] if out_items else (
+                map_key[0] if isinstance(map_key, tuple) else map_key
+            )
+            history_outdated = "过时key，需删除"
             for out_item in out_items:
                 outdated_count += 1
-                merged.append((_write_key(key), out_item[1], out_item[2], out_item[3], "", history_outdated))
+                merged.append(
+                    (
+                        _write_key(key),
+                        out_item[1],
+                        out_item[2],
+                        out_item[3],
+                        "",
+                        history_outdated,
+                    )
+                )
 
         # 生成详细统计信息
         stats = {

@@ -58,7 +58,10 @@ from full_pipeline.handler import handle_full_pipeline
 from import_template.handler import handle_import_template, handle_migrate_translations
 from repair_translation.handler import handle_repair_translation
 from translate.handler import handle_unified_translate
-from extract.cleanup_outdated_keys import handle_cleanup_outdated_keys
+from extract.cleanup_outdated_keys import (
+    handle_cleanup_outdated_keys,
+    handle_resolve_aggregated_definjected,
+)
 from translate.handler import handle_restore_placeholders
 from utils.interaction import (
     show_extract_submenu,
@@ -163,8 +166,10 @@ def main():
                 elif sub == "4":
                     handle_cleanup_outdated_keys()
                 elif sub == "5":
-                    handle_corpus()
+                    handle_resolve_aggregated_definjected()
                 elif sub == "6":
+                    handle_corpus()
+                elif sub == "7":
                     handle_batch()
                 elif sub != "b":
                     ui.print_warning("无效选项")

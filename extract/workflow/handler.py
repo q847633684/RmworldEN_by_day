@@ -309,16 +309,17 @@ def handle_extract(
                     return True
 
             def _after_root_extract(roots: List[str], output_dir: str) -> None:
-                """整组源都无 Defs/英文 DI 时，清掉该输出根下 DefInjected，只留 Keyed。"""
+                """内容根提取收尾：Keyed-only 时清 DI；并自动合并旧 DefType.xml。"""
                 kinds_list = [
                     inspect_content_root_sources(r, import_language) for r in roots
                 ]
-                if any(k["defs"] or k["definjected"] for k in kinds_list):
-                    return
-                if _prune_output_definjected(output_dir, output_language):
-                    ui.print_info(
-                        "已移除该内容根输出中的 DefInjected（源仅 Keyed / 无 Defs）"
-                    )
+                if not any(k["defs"] or k["definjected"] for k in kinds_list):
+                    if _prune_output_definjected(output_dir, output_language):
+                        ui.print_info(
+                            "已移除该内容根输出中的 DefInjected（源仅 Keyed / 无 Defs）"
+                        )
+                # 合并/增量/新建写入后：旧 DefType.xml 与新 basename 并存时迁中文并删聚合文件
+                template_manager._resolve_aggregated_definjected_after_write(output_dir)
 
             multi_root_external = num_groups > 1 and _is_external_output(chosen_output_dir, mod_dir)
             groups_with_content: List[str] = []  # export_rel 列表，用于生成 LoadFolders.xml
@@ -381,12 +382,13 @@ def handle_extract(
                             import_label=label,
                             template_structure=template_structure,
                         )
+                    # 合并完成即记入（无变更时可能无 CSV，仍算成功）
+                    for r in roots:
+                        roots_with_content.add(r)
+                        roots_with_content_output_dirs[r] = output_dir
+                    groups_with_content.append(export_rel if export_rel else "/")
                     if csv_path:
                         all_csv_paths.append(csv_path)
-                        for r in roots:
-                            roots_with_content.add(r)
-                            roots_with_content_output_dirs[r] = output_dir
-                        groups_with_content.append(export_rel if export_rel else "/")  # 单根/多根都记入
                     if num_groups == 1 and len(roots) == 1:
                         ui.print_success(f"完成，共 {len(translations)} 条 → {Path(csv_path).name}" if csv_path else "完成")
                         if not batch_mode and _is_external_output(output_dir, mod_dir):
@@ -398,7 +400,7 @@ def handle_extract(
                             if xml_path:
                                 ui.print_info(f"LoadFolders.xml → {xml_path}")
                         _after_root_extract(roots, output_dir)
-                        return (csv_path, mod_dir)
+                        return (csv_path or "", mod_dir)
                 elif conflict_resolution == "incremental":
                     if len(roots) > 1:
                         all_keyed, all_def = [], []
@@ -559,10 +561,13 @@ def handle_extract(
                     for p in all_csv_paths:
                         ui.print_info(f"   · {Path(p).name}")
                     return (all_csv_paths[0], mod_dir)
-                return (all_csv_paths[0], mod_dir) if all_csv_paths else None
+                if groups_with_content:
+                    ui.print_success(f"完成，{num_groups} 组（无新增 CSV）")
+                    return ("", mod_dir)
+                return None
             # num_groups==1 且 len(roots)>1（合并根）时，for 循环内已处理但未 return，需在此返回
-            if num_groups == 1 and all_csv_paths:
-                return (all_csv_paths[0], mod_dir)
+            if num_groups == 1 and (all_csv_paths or groups_with_content):
+                return (all_csv_paths[0] if all_csv_paths else "", mod_dir)
 
         except (OSError, RuntimeError) as e:
             report_handler_error(e, "智能提取失败", mod_dir=mod_dir)

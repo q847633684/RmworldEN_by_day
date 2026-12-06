@@ -133,17 +133,24 @@ def show_extract_submenu() -> Optional[str]:
 
 
 def show_tools_submenu() -> Optional[str]:
-    """工具子菜单，返回 1-6 / b"""
+    """工具子菜单，返回 1-7 / b"""
     ui.print_header("工具")
     ui.print_menu_item("1", "迁移旧翻译到新翻译", "将旧翻译目录填到新目录（可仅填充空项）", ui.Icons.IMPORT, compact=True)
     ui.print_menu_item("2", "恢复占位符", "恢复 CSV 中 (PH_1) 等占位符为原始文本", ui.Icons.TRANSLATE, compact=True)
     ui.print_menu_item("3", "修补翻译", "修复 Google 错误（如 Error 500）并重新翻译", ui.Icons.TRANSLATE, compact=True)
     ui.print_menu_item("4", "清理过时/重复 key", "删除带「过时key」或「重复key」标记的条目", ui.Icons.SETTINGS, compact=True)
-    ui.print_menu_item("5", "语料生成", "生成英-中平行语料", ui.Icons.CORPUS, compact=True)
-    ui.print_menu_item("6", "批量操作", "批量导入、汇总到根目录", ui.Icons.BATCH, compact=True)
+    ui.print_menu_item(
+        "5",
+        "合并旧 DefType.xml",
+        "旧聚合文件名→新 basename，迁中文并删旧文件",
+        ui.Icons.SETTINGS,
+        compact=True,
+    )
+    ui.print_menu_item("6", "语料生成", "生成英-中平行语料", ui.Icons.CORPUS, compact=True)
+    ui.print_menu_item("7", "批量操作", "批量导入、汇总到根目录", ui.Icons.BATCH, compact=True)
     ui.print_menu_item("b", "返回主菜单", "", ui.Icons.BACK, compact=True)
     ui.print_separator()
-    result = safe_input(ui.get_input_prompt("请选择", options="1-6 / b"), "b")
+    result = safe_input(ui.get_input_prompt("请选择", options="1-7 / b"), "b")
     return (result or "b").strip().lower()
 
 

@@ -114,7 +114,8 @@ class KeyedExtractor(BaseExtractor):
                     )
                     if self.content_filter.filter_content(key, text, "Keyed"):
                         translations.append((key, text, tag, rel_path, en_text))
-                    # 注意：不清空last_en_comment，因为可能有多个元素共享同一个EN注释
+                    # 用过的 EN 注释只归属紧随其后的那条，避免串到后续 key
+                    last_en_comment = ""
 
             self.logger.debug(
                 "从 %s 提取到 %d 条翻译", xml_file.name, len(translations)

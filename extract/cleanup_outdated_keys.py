@@ -171,3 +171,45 @@ def handle_cleanup_outdated_keys():
     except Exception as e:
         ui.print_error(f"清理失败: {e}")
         logger_local.exception("清理过时/重复 key 失败")
+
+
+def handle_resolve_aggregated_definjected():
+    """
+    交互式：清理 DefInjected 下旧聚合文件 DefType.xml 与新 basename 并存。
+    可将汉化包根、版本槽或单个模组目录作为扫描根。
+    """
+    from utils.interaction import confirm_action, safe_input
+    from extract.sync_to_zh_pack import resolve_aggregated_definjected_tree
+
+    logger_local = get_logger(f"{__name__}.handle_resolve_aggregated_definjected")
+    ui.print_section_header("合并旧 DefType.xml 到新文件名", ui.Icons.SETTINGS)
+    ui.print_info(
+        "当同目录同时存在 GoodwillSituationDef.xml（旧聚合）与 "
+        "MemeCompatibility_Sex.xml（新 basename）时："
+    )
+    ui.print_info("  · 把旧文件中的中文迁入新文件")
+    ui.print_info("  · 删除旧的 DefType.xml 聚合文件")
+    ui.print_info("可输入汉化包根、1.6/1.7 槽，或单个模组目录。")
+
+    raw = safe_input(ui.get_input_prompt("请输入要扫描的目录", options="q 退出"))
+    if not raw or raw.strip().lower() == "q":
+        return
+    root = Path(raw.strip().strip('"'))
+    if not root.is_dir():
+        ui.print_error(f"目录不存在: {root}")
+        return
+    if not confirm_action(f"确认扫描并处理？\n  {root}"):
+        ui.print_warning("已取消")
+        return
+    try:
+        st = resolve_aggregated_definjected_tree(root)
+        if st["deleted_agg"] or st["migrated_keys"]:
+            ui.print_success(
+                f"完成：处理 {st['dirs']} 个目录，迁入 {st['migrated_keys']} 个 key，"
+                f"更新 {st['updated_files']} 个文件，删除 {st['deleted_agg']} 个旧聚合文件。"
+            )
+        else:
+            ui.print_info("未发现需要处理的旧 DefType.xml 并存。")
+    except Exception as e:
+        ui.print_error(f"处理失败: {e}")
+        logger_local.exception("合并旧 DefType.xml 失败")

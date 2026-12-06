@@ -12,6 +12,35 @@ from typing import List, Tuple, Optional
 _XML_NAME = re.compile(r"(?i)^.+\.xml$")
 
 
+def normalize_definjected_type_folder(name: str) -> str:
+    """
+    DefInjected 目录名应为 Class 名（ThingDef），不是 Defs 文件夹复数（ThingDefs）。
+    旧汉化常见 ThingDefs/HediffDefs/InteractionDefs → 归一成 *Def，否则合并时
+    key 前缀 ThingDefs/x 对不上 ThingDef/x，会把中文当过时删掉并写入英文。
+    """
+    n = (name or "").strip().strip("/\\")
+    if not n:
+        return n
+    # TipSetDefs / ThingDefs / ConceptDefs → *Def
+    if n.endswith("Defs") and len(n) > 4:
+        return n[:-1]
+    # InteractionDefs 等少见 *Defs 已覆盖；再兜底 *Def + s
+    if n.endswith("s") and n[:-1].endswith("Def") and not n.endswith("Defs"):
+        return n[:-1]
+    return n
+
+
+def normalize_definjected_rel_folder(rel_path: str) -> str:
+    """将 rel_path 首段 DefType 文件夹名规范化为 Class 名。"""
+    rp = (rel_path or "").replace("\\", "/").strip().strip("/")
+    if not rp:
+        return rp
+    if "/" not in rp:
+        return normalize_definjected_type_folder(rp)
+    head, rest = rp.split("/", 1)
+    return f"{normalize_definjected_type_folder(head)}/{rest}"
+
+
 def source_defs_basename(orig_rel: str, def_type: str = "") -> str:
     """
     从 Defs 相对路径取出应写入 DefInjected 的文件名。
@@ -45,7 +74,7 @@ def convert_def_to_defs_by_type(def_translations: List[Tuple]) -> List[Tuple]:
     result = []
     for item in def_translations:
         if len(item) >= 6:
-            def_type = item[5]
+            def_type = normalize_definjected_type_folder(item[5] or "")
             orig_rel = item[3] or ""
             filename = source_defs_basename(orig_rel, def_type or "")
             rel_path = f"{def_type}/{filename}" if def_type else filename
@@ -73,9 +102,14 @@ def normalize_input_rel_path_for_merge(def_translations: List[Tuple]) -> List[Tu
         def_type = (item[5] if len(item) >= 6 else None) or (
             key.split("/", 1)[0] if "/" in key else ""
         )
+        def_type = normalize_definjected_type_folder(def_type or "")
         orig_rel = (rel_path or "").replace("\\", "/")
         filename = source_defs_basename(orig_rel, def_type or "")
         new_rel = f"{def_type}/{filename}" if def_type else filename
+        # key 内 def_type 前缀同步规范化
+        if "/" in key:
+            bare = key.split("/", 1)[1]
+            key = f"{def_type}/{bare}" if def_type else bare
         result.append((key, text, tag, new_rel) + tuple(rest))
     return result
 
@@ -114,11 +148,15 @@ def add_def_type_prefix_to_definjected(def_translations: List[Tuple]) -> List[Tu
             continue
         key, text, tag, rel_path = item[:4]
         rest = item[4:]
-        rp = (rel_path or "").replace("\\", "/").strip()
+        rp = normalize_definjected_rel_folder((rel_path or "").replace("\\", "/").strip())
         def_type = rp.split("/")[0] if "/" in rp else (rp or "")
+        def_type = normalize_definjected_type_folder(def_type)
         if def_type and "/" not in key:
             key = f"{def_type}/{key}"
-        result.append((key, text, tag, rel_path) + tuple(rest))
+        elif def_type and "/" in key:
+            bare = key.split("/", 1)[1]
+            key = f"{def_type}/{bare}"
+        result.append((key, text, tag, rp) + tuple(rest))
     return result
 
 

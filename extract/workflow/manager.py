@@ -825,6 +825,22 @@ class TemplateManager:
             if use_compact_format:
                 ui.print_info(f"     ；生成DefInjected {len(def_translations)} 条")
 
+    def _resolve_aggregated_definjected_after_write(self, output_dir: str) -> None:
+        """
+        提取写回后：同目录并存旧 DefType.xml 与新 basename 文件时，
+        自动迁入中文并删除聚合文件（与 sync / 工具菜单同一逻辑）。
+        """
+        try:
+            from extract.sync_to_zh_pack import resolve_aggregated_definjected_tree
+        except ImportError:
+            return
+        st = resolve_aggregated_definjected_tree(Path(output_dir))
+        if st.get("deleted_agg") or st.get("migrated_keys"):
+            ui.print_info(
+                f"已自动合并旧 DefType.xml：迁入 {st['migrated_keys']} 个 key，"
+                f"删除 {st['deleted_agg']} 个聚合文件"
+            )
+
     def _generate_definjected_with_structure(
         self,
         def_translations: List[Tuple],
@@ -838,6 +854,7 @@ class TemplateManager:
             output_dir, output_language, def_translations, prefix=prefix
         )
         self.logger.debug("生成 %s 条 DefInjected 模板", len(def_translations))
+        self._resolve_aggregated_definjected_after_write(output_dir)
 
     def _write_merged_translations(
         self,
@@ -880,6 +897,71 @@ class TemplateManager:
                 item = (item[0], item[1], item[2], rel_path) + tuple(item[4:])
             file_groups.setdefault(rel_path, []).append(item)
 
+        # DefInjected：按 key map 合并后整文件写回 flat_with_li，避免列表 <li> 被拍扁/丢失
+        if sub_dir == DEFINJECTED_DIR:
+            from extract.utils.language_xml_io import (
+                apply_updates_to_entries,
+                parse_language_xml_entries,
+                write_language_data,
+            )
+
+            for rel_path, items in file_groups.items():
+                output_file = base_dir / rel_path
+                output_file.parent.mkdir(parents=True, exist_ok=True)
+                base_map = (
+                    parse_language_xml_entries(output_file)
+                    if output_file.exists()
+                    else {}
+                )
+                merged_map = apply_updates_to_entries(base_map, items)
+                if not merged_map:
+                    if output_file.exists():
+                        try:
+                            output_file.unlink()
+                            logger.info("已删除空翻译文件: %s", output_file)
+                            _remove_empty_parents(output_file.parent, stop_at=base_dir)
+                        except OSError as e:
+                            logger.warning(
+                                "删除空翻译文件失败: %s (%s)", output_file, e
+                            )
+                    else:
+                        logger.info("跳过写入空翻译文件: %s", output_file)
+                    continue
+                write_language_data(output_file, merged_map)
+                logger.info(
+                    "成功保存文件: %s (%s 条翻译)", output_file, len(merged_map)
+                )
+
+            def _hist(item):
+                return (item[5] or "") if len(item) > 5 else ""
+
+            updated_count = sum(1 for item in merged if "更新于" in _hist(item))
+            new_count = sum(1 for item in merged if "新增于" in _hist(item))
+            migrated_count = (merge_stats or {}).get("migrated_count", 0)
+            if migrated_count == 0:
+                migrated_count = sum(
+                    1 for item in merged if "已迁入原译文" in _hist(item)
+                )
+            outdated_count = (merge_stats or {}).get("outdated_count", 0)
+            if outdated_count == 0:
+                outdated_count = sum(
+                    1
+                    for item in merged
+                    if "过时key，需删除" in _hist(item)
+                    or "重复key，需删除" in _hist(item)
+                )
+            unchanged_count = (merge_stats or {}).get("unchanged_count", 0)
+            if unchanged_count == 0:
+                unchanged_count = sum(1 for item in merged if not _hist(item).strip())
+            total_processed = len(merged) + unchanged_count
+            ui.print_success(
+                f"合并 {sub_dir} → {total_processed} 条"
+                f"（更新 {updated_count}，新增 {new_count}，迁移 {migrated_count}，"
+                f"删除 {outdated_count}，不变 {unchanged_count}）"
+            )
+            self._resolve_aggregated_definjected_after_write(output_dir)
+            return
+
         processor = self.definjected_exporter.processor
         for rel_path, items in file_groups.items():
             output_file = base_dir / rel_path
@@ -910,11 +992,10 @@ class TemplateManager:
                     clean_key = "_" + clean_key
 
                 hist_text = (history or "").strip()
-                # 删除：重复 key、过时 key（含已迁入新路径的旧项）。
-                # 「未识别字段，谨慎删除」仍只标注释不删，避免误伤。
+                # 删除：重复 key、过时 key（含已迁入新路径的旧项 / 输出独有 key）
                 should_delete = ("重复key，需删除" in hist_text) or (
                     "过时key，需删除" in hist_text
-                )
+                ) or ("未识别字段，谨慎删除" in hist_text)
 
                 # 查找现有元素
                 existing_elem = root.find(clean_key)
@@ -969,12 +1050,7 @@ class TemplateManager:
                                     root.remove(prev_child)
                                     elem_index -= 1
 
-                        # 添加历史注释
-                        if history and history.strip():
-                            history_comment = processor.create_comment(history)
-                            root.insert(elem_index, history_comment)
-                            elem_index += 1  # 调整索引
-
+                        # 不写 history 进 XML（易含 --/—-> 破坏注释）；历史只留 CSV
                         # 添加新的英文注释（优先用 en_test，如无则用 test）
                         en_for_comment = en_test if en_test else test
                         if en_for_comment:
@@ -984,7 +1060,7 @@ class TemplateManager:
                             root.insert(elem_index, en_comment)
                             elem_index += 1  # 调整索引
                     elif need_insert_en_only:
-                        # 仅添加英文注释、不改动原中文：先删旧历史注释再插入历史 + EN
+                        # 仅添加英文注释、不改动原中文：先删旧历史注释再插入 EN
                         if elem_index > 0:
                             prev_child = root[elem_index - 1]
                             if (
@@ -996,10 +1072,6 @@ class TemplateManager:
                                 if "新增于" in t or "更新于" in t:
                                     root.remove(prev_child)
                                     elem_index -= 1
-                        if history and history.strip():
-                            history_comment = processor.create_comment(history)
-                            root.insert(elem_index, history_comment)
-                            elem_index += 1
                         if en_test:
                             en_comment = processor.create_comment(f"EN: {en_test}")
                             root.insert(elem_index, en_comment)
@@ -1007,12 +1079,7 @@ class TemplateManager:
 
                     existing_elem.text = sanitize_xml(test)
                 else:
-                    # 添加新元素
-                    # 先添加历史注释（如果有，且不为空）
-                    if history and history.strip():
-                        history_comment = processor.create_comment(history)
-                        root.append(history_comment)
-
+                    # 添加新元素（不写 history 注释，避免破 XML）
                     # 添加英文注释（优先用 en_test，如无则用 test）
                     en_for_comment = en_test if en_test else test
                     if en_for_comment:
@@ -1069,6 +1136,8 @@ class TemplateManager:
             f"（更新 {updated_count}，新增 {new_count}，迁移 {migrated_count}，"
             f"删除 {outdated_count}，不变 {unchanged_count}）"
         )
+        if sub_dir == DEFINJECTED_DIR:
+            self._resolve_aggregated_definjected_after_write(output_dir)
 
     def _save_translations_to_csv(
         self,

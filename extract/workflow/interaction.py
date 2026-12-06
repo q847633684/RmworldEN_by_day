@@ -258,6 +258,38 @@ class InteractionManager:
         # 目录存在即视为有 Keyed，不强制要求 *.xml（避免漏检如 rjw-brothel-colony）
         has_keyed = keyed_dir.exists()
 
+        # 输出根检测：多内容根汉化（如 1.6 Content/Languages、Mods/X/Languages）
+        # 语言目录不在包根时，不能误判为「无输出」而走 new 整目录英文化。
+        if for_output and not has_definjected and not has_keyed:
+            root = Path(mod_dir)
+            lang_l = language.lower()
+            di_name = str(
+                self.config.language_config.get_value("definjected_dir", "DefInjected")
+            ).lower()
+            keyed_name = str(
+                self.config.language_config.get_value("keyed_dir", "Keyed")
+            ).lower()
+            for lang_dir in root.rglob("Languages"):
+                if not lang_dir.is_dir():
+                    continue
+                for child in lang_dir.iterdir():
+                    if not child.is_dir() or child.name.lower() != lang_l:
+                        continue
+                    for sub in child.iterdir():
+                        if not sub.is_dir():
+                            continue
+                        name_l = sub.name.lower()
+                        if name_l == di_name and any(sub.rglob("*.xml")):
+                            has_definjected = True
+                            if not def_dir.exists():
+                                def_dir = sub
+                        if name_l == keyed_name:
+                            has_keyed = True
+                            if not keyed_dir.exists():
+                                keyed_dir = sub
+                if has_definjected or has_keyed:
+                    break
+
         k = "✓" if has_keyed else "✗"
         d = "✓" if has_definjected else "✗"
         ui.print_info(f"  Keyed {k}  DefInjected {d}  ({language})")

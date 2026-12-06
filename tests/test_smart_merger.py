@@ -46,6 +46,36 @@ def test_smart_merge_empty_input():
     assert merged[0][0] == "key1"
 
 
+def test_plural_def_folder_migrates_zh():
+    """ThingDefs/ 旧目录 vs ThingDef/ 新 Class：按裸 key 迁入中文，避免英文化"""
+    inp = [
+        (
+            "ThingDef/Bed.label",
+            "bed",
+            "label",
+            "ThingDef/Items_WhoreBeds.xml",
+            "bed",
+        )
+    ]
+    out = [
+        (
+            "ThingDefs/Bed.label",
+            "床",
+            "label",
+            "ThingDefs/Items_WhoreBeds.xml",
+            "bed",
+        )
+    ]
+    merged, stats = SmartMerger.smart_merge_translations(
+        inp, out, match_by_rel_path=True, strip_def_type_from_key=True
+    )
+    assert stats.get("migrated_count") == 1
+    assert stats.get("new_count") == 0
+    new_items = [m for m in merged if m[3] == "ThingDef/Items_WhoreBeds.xml"]
+    assert len(new_items) == 1
+    assert new_items[0][1] == "床"
+
+
 def test_path_rename_migrates_zh_and_marks_old_outdated():
     """同 key 仅文件名变化：旧中文迁入新路径，旧路径标删除"""
     key = "ThingDef/Cat.label"
@@ -106,3 +136,31 @@ def test_same_path_unchanged_not_migrated():
     assert stats.get("migrated_count") == 0
     assert len(merged) == 1
     assert merged[0][1] == "猫"
+
+
+def test_en_source_updated_keeps_chinese_body():
+    """英文源变更时保留中文正文，只刷新 EN，避免 Keyed 被整文件英文化"""
+    inp = [("AgeImpactor", "Age:", "AgeImpactor", "RimJobWorldKeys.xml", "Age:")]
+    out = [("AgeImpactor", "年龄：", "AgeImpactor", "RimJobWorldKeys.xml", "Age (old):")]
+    merged, stats = SmartMerger.smart_merge_translations(inp, out)
+    assert stats.get("updated_count") == 1
+    assert len(merged) == 1
+    assert merged[0][1] == "年龄："
+    assert merged[0][4] == "Age:"
+    assert "英文源已更新" in (merged[0][5] or "")
+    assert "原译文" in (merged[0][5] or "")
+
+
+def test_keyed_output_only_marked_outdated_for_delete():
+    """Keyed 输出独有 key 必须标「过时需删除」（不能因不在 translation_fields 而残留）"""
+    inp = [("KeepMe", "Keep", "KeepMe", "Keys.xml", "Keep")]
+    out = [
+        ("KeepMe", "保留", "KeepMe", "Keys.xml", "Keep"),
+        ("GoneKey", "已废", "GoneKey", "Keys.xml", "Gone"),
+    ]
+    merged, stats = SmartMerger.smart_merge_translations(inp, out)
+    assert stats.get("outdated_count") == 1
+    gone = [m for m in merged if m[0] == "GoneKey"]
+    assert len(gone) == 1
+    assert "过时key，需删除" in (gone[0][5] or "")
+    assert "谨慎删除" not in (gone[0][5] or "")

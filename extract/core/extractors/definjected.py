@@ -121,6 +121,8 @@ class DefInjectedExtractor(BaseExtractor):
                     if not key:
                         continue
                     translations.append((key, text, tag, rel_path, en_text))
+                    # 用过的 EN 注释只归属紧随其后的那条，避免串到后续 key
+                    last_en_comment = ""
 
         except (OSError, ValueError, AttributeError) as e:
             self.logger.error("处理DefInjected文件时发生错误: %s, %s", xml_file, e)

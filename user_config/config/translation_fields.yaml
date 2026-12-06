@@ -83,6 +83,8 @@ translation_fields:
         #Nudity Matters More opinions
         - opinionTexts
         - texts
+        # TipSetDef <tips><li>
+        - tips
     
     override:
       description: "覆盖字段"
