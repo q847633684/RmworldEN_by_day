@@ -108,9 +108,10 @@ def handle_extract(
             if versions:
                 # 有版本号：批量用传入的版本参数，单次用路径选择时已选版本或再选一次
                 if batch_mode:
+                    # 优先使用请求版本；若不存在则取 LoadFolders 中最高版本
                     ver = (batch_version or "1.6").strip()
                     if ver not in versions:
-                        ver = versions[0]
+                        ver = versions[-1]
                 elif preselected_version and preselected_version in versions:
                     ver = preselected_version
                 else:
@@ -122,7 +123,7 @@ def handle_extract(
                     content_roots = [p for p, _ in load_folders_entries]
                     ui.print_info(f"已从 LoadFolders.xml 读取 <v{ver}> 共 {len(content_roots)} 个内容根")
 
-        # 2. 没有 LoadFolders 或未读到：读取目录里的版本号（1.6 / v1.6），选版本后扫描该版本+根目录合并到一个 Languages
+        # 2. 没有 LoadFolders 或未读到：读取目录里的版本号（1.6 / v1.6），版本目录与根目录稍后分开导出
         if not content_roots:
             version_dirs = get_version_dirs_from_fs(scan_base)
             if version_dirs:
@@ -138,8 +139,13 @@ def handle_extract(
                         return None
                 version_path = Path(scan_base) / picked
                 if version_path.exists() and version_path.is_dir():
-                    content_roots = [str(version_path.resolve()), str(Path(scan_base).resolve())]
-                    ui.print_info(f"已按版本 {picked} + 根目录扫描，合并到一个 Languages")
+                    content_roots = [
+                        str(version_path.resolve()),
+                        str(Path(scan_base).resolve()),
+                    ]
+                    ui.print_info(
+                        f"已按版本 {picked} + 根目录扫描（将分别导出到 {picked}/ 与根 Languages）"
+                    )
             else:
                 # 没有读取到目录里的版本号：只提取根目录语言文件
                 content_roots = [str(Path(scan_base).resolve())]
@@ -149,33 +155,51 @@ def handle_extract(
             ui.print_error("未找到 Defs 或 Languages 目录，请确认模组路径正确")
             return None
 
-        # 3. 构建 root_groups：有 LoadFolders 时无属性合并、有属性各自导出；否则全部合并为一组
+        # 3. 构建 root_groups：按 LoadFolders 每条路径各自导出，保留相对目录结构
+        #    旧逻辑会把所有无 IfModActive 的路径合并进根 Languages，导致 Base/1.6/Common
+        #    等目录被压扁，与原模组 LoadFolders 不一致。
+        scan_base_path = Path(scan_base).resolve()
+
+        def _export_rel_for(full_path: str) -> str:
+            try:
+                rel = str(Path(full_path).resolve().relative_to(scan_base_path)).replace(
+                    "\\", "/"
+                )
+            except (ValueError, OSError):
+                return Path(full_path).name or ""
+            if rel in ("", ".", "/"):
+                return ""
+            return rel
+
         if load_folders_entries is not None:
-            main_roots = [p for p, a in load_folders_entries if not a]
-            compat_entries = [(p, a) for p, a in load_folders_entries if a]
             root_groups = []
-            if main_roots:
-                root_groups.append((main_roots, ""))
-            scan_base_path = Path(scan_base).resolve()
-            for full_path, _ in compat_entries:
-                try:
-                    rel_str = str(Path(full_path).resolve().relative_to(scan_base_path)).replace("\\", "/")
-                except (ValueError, OSError):
-                    rel_str = Path(full_path).name or ""
-                root_groups.append(([full_path], rel_str))
+            for full_path, _attrs in load_folders_entries:
+                root_groups.append(([full_path], _export_rel_for(full_path)))
         else:
-            root_groups = [(content_roots, "")]
+            # 无 LoadFolders：版本目录与根目录分开导出（若同时存在），不再合并压扁
+            root_groups = []
+            seen_export: set = set()
+            for full_path in content_roots:
+                export_rel = _export_rel_for(full_path)
+                if export_rel in seen_export:
+                    continue
+                seen_export.add(export_rel)
+                root_groups.append(([full_path], export_rel))
+            if not root_groups:
+                root_groups = [(content_roots, "")]
         num_groups = len(root_groups)
-        multi_group_or_merge = num_groups > 1 or (num_groups == 1 and len(root_groups[0][0]) > 1)
+        multi_group_or_merge = num_groups > 1 or (
+            num_groups == 1 and len(root_groups[0][0]) > 1
+        )
         if multi_group_or_merge:
             ui.print_success(
-                f"共 {num_groups} 个导出组，合并组导出到 Languages，其余按路径导出"
+                f"共 {num_groups} 个导出组，按 LoadFolders/版本路径分别导出到对应子目录"
             )
             for roots, export_rel in root_groups:
                 if export_rel:
                     ui.print_info(f"   · {export_rel}")
                 else:
-                    ui.print_info("   · / (合并到 Languages)")
+                    ui.print_info("   · / (模组根 Languages)")
 
         # 创建模板管理器和交互管理器
         template_manager = TemplateManager()

@@ -21,6 +21,10 @@ from utils.constants import (
     PATH_HISTORY_IMPORT_CSV,
 )
 from utils.csv_utils import open_csv_writer
+from utils.lang_path_collision import (
+    normalize_definjected_rel,
+    normalize_keyed_rel,
+)
 from utils.logging_config import (get_logger, log_data_processing,
                                   log_user_action)
 from utils.ui_style import ui
@@ -293,6 +297,32 @@ def generate_total_load_folders_xml(
         return xml_path
     except (OSError, IOError):
         return None
+
+
+def _language_data_has_keys(root) -> bool:
+    """LanguageData 下是否还有真正的翻译元素（注释不算）。"""
+    for child in root:
+        if isinstance(getattr(child, "tag", None), str):
+            return True
+    return False
+
+
+def _remove_empty_parents(start_dir: Path, stop_at: Path) -> None:
+    """自下而上删除空目录，不删除 stop_at 本身。"""
+    try:
+        stop_at = stop_at.resolve()
+        current = start_dir.resolve()
+    except OSError:
+        return
+    while current != stop_at and stop_at in current.parents:
+        try:
+            if any(current.iterdir()):
+                break
+            parent = current.parent
+            current.rmdir()
+            current = parent
+        except OSError:
+            break
 
 
 class TemplateManager:
@@ -777,10 +807,19 @@ class TemplateManager:
             / sub_dir
         )
 
-        # 按 rel_path 分组
+        # 按 rel_path 分组（规范化斜杠，避免同文件被拆成两次写入互相覆盖）
         file_groups = {}
         for item in merged:
-            rel_path = item[3]
+            raw_rel = item[3] or ""
+            if sub_dir == DEFINJECTED_DIR:
+                rel_path = normalize_definjected_rel(raw_rel)
+            elif sub_dir == KEYED_DIR:
+                rel_path = normalize_keyed_rel(raw_rel)
+            else:
+                rel_path = raw_rel.replace("\\", "/")
+            # 写回规范化路径，保证删除/迁入落在同一文件
+            if rel_path != raw_rel:
+                item = (item[0], item[1], item[2], rel_path) + tuple(item[4:])
             file_groups.setdefault(rel_path, []).append(item)
 
         processor = self.definjected_exporter.processor
@@ -812,8 +851,28 @@ class TemplateManager:
                 if not re.match(r"^[A-Za-z_]", clean_key):
                     clean_key = "_" + clean_key
 
+                hist_text = (history or "").strip()
+                should_delete = (
+                    "过时key，需删除" in hist_text or "重复key，需删除" in hist_text
+                )
+
                 # 查找现有元素
                 existing_elem = root.find(clean_key)
+
+                # 过时/重复：直接从旧文件删除（译文已迁到新路径时尤其需要）
+                if should_delete:
+                    if existing_elem is not None:
+                        elem_index = list(root).index(existing_elem)
+                        while elem_index > 0:
+                            prev_child = root[elem_index - 1]
+                            if type(prev_child).__name__ != "_Comment":
+                                break
+                            root.remove(prev_child)
+                            elem_index -= 1
+                        root.remove(existing_elem)
+                        logger.info("已删除过时/重复 key: %s @ %s", clean_key, rel_path)
+                    continue
+
                 if existing_elem is not None:
                     # 更新现有元素
                     original_text = existing_elem.text or ""
@@ -905,6 +964,19 @@ class TemplateManager:
                     # 创建新的翻译元素
                     processor.create_subelement(root, clean_key, sanitize_xml(test))
 
+            # 无剩余 key（只剩注释或空根）：删除空文件，避免留下空壳 xml
+            if not _language_data_has_keys(root):
+                if output_file.exists():
+                    try:
+                        output_file.unlink()
+                        logger.info("已删除空翻译文件: %s", output_file)
+                        _remove_empty_parents(output_file.parent, stop_at=base_dir)
+                    except OSError as e:
+                        logger.warning("删除空翻译文件失败: %s (%s)", output_file, e)
+                else:
+                    logger.info("跳过写入空翻译文件: %s", output_file)
+                continue
+
             # 保存更新后的文件
             success = processor.save_xml(root, output_file, pretty_print=True)
             if success:
@@ -918,12 +990,24 @@ class TemplateManager:
 
         updated_count = sum(1 for item in merged if "更新于" in _hist(item))
         new_count = sum(1 for item in merged if "新增于" in _hist(item))
+        migrated_count = (merge_stats or {}).get("migrated_count", 0)
+        if migrated_count == 0:
+            migrated_count = sum(1 for item in merged if "已迁入原译文" in _hist(item))
+        outdated_count = (merge_stats or {}).get("outdated_count", 0)
+        if outdated_count == 0:
+            outdated_count = sum(
+                1
+                for item in merged
+                if "过时key，需删除" in _hist(item) or "重复key，需删除" in _hist(item)
+            )
         unchanged_count = (merge_stats or {}).get("unchanged_count", 0)
         if unchanged_count == 0:
             unchanged_count = sum(1 for item in merged if not _hist(item).strip())
         total_processed = len(merged) + unchanged_count
         ui.print_success(
-            f"合并 {sub_dir} → {total_processed} 条（更新 {updated_count}，新增 {new_count}，不变 {unchanged_count}）"
+            f"合并 {sub_dir} → {total_processed} 条"
+            f"（更新 {updated_count}，新增 {new_count}，迁移 {migrated_count}，"
+            f"删除 {outdated_count}，不变 {unchanged_count}）"
         )
 
     def _save_translations_to_csv(

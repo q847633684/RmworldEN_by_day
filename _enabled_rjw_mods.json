@@ -1,0 +1,187 @@
+[
+  {
+    "PackageId": "nugerumon.romancetweaksmoreoptions",
+    "Path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\RimWorld\\Mods\\romance-tweaks-more-options",
+    "Name": "Romance Tweaks More Options"
+  },
+  {
+    "PackageId": "ed86.rjw.whorebeds",
+    "Path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\RimWorld\\Mods\\rjw-whorebeds",
+    "Name": "RJW - Whorebeds"
+  },
+  {
+    "PackageId": "rim.job.world",
+    "Path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\RimWorld\\Mods\\rjw",
+    "Name": "RimJobWorld"
+  },
+  {
+    "PackageId": "eltoro.stretching",
+    "Path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\RimWorld\\Mods\\rjw-elt-stretching",
+    "Name": "ElToros RJW Stretching"
+  },
+  {
+    "PackageId": "eltoro.sexreaction",
+    "Path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\RimWorld\\Mods\\rjw-elt-sexreaction",
+    "Name": "ElToros Sex Reactions"
+  },
+  {
+    "PackageId": "rjw.fb",
+    "Path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\RimWorld\\Mods\\rjw-fb",
+    "Name": "RimJobWorld - FB"
+  },
+  {
+    "PackageId": "rjw.fc",
+    "Path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\RimWorld\\Mods\\rjw-fc",
+    "Name": "RimJobWorld - FC"
+  },
+  {
+    "PackageId": "ed86.rjwinsects",
+    "Path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\RimWorld\\Mods\\rjw-insects",
+    "Name": "RimJobWorld - Insects"
+  },
+  {
+    "PackageId": "rjw.std",
+    "Path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\RimWorld\\Mods\\rjw-std",
+    "Name": "RimJobWorld - STD"
+  },
+  {
+    "PackageId": "c0ffee.rimworld.animations",
+    "Path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\RimWorld\\Mods\\Rimworld-Animations",
+    "Name": "Rimworld Animations 2.0"
+  },
+  {
+    "PackageId": "euclidean.rjw.patches",
+    "Path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\RimWorld\\Mods\\RJW-Tweaks",
+    "Name": "RJW Patches"
+  },
+  {
+    "PackageId": "rjw.quirks",
+    "Path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\RimWorld\\Mods\\rjw-quirks",
+    "Name": "RJW Quirks"
+  },
+  {
+    "PackageId": "asmr.rjw.racesupport",
+    "Path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\RimWorld\\Mods\\rjw-race-support",
+    "Name": "RJW Race Support"
+  },
+  {
+    "PackageId": "rjw.sexperience",
+    "Path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\RimWorld\\Mods\\rjw-sexperience",
+    "Name": "RJW Sexperience"
+  },
+  {
+    "PackageId": "rjw.sexperience.ideology",
+    "Path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\RimWorld\\Mods\\rjw-sexperience-ideology",
+    "Name": "RJW Sexperience Ideology"
+  },
+  {
+    "PackageId": "c0ffee.rjw.events",
+    "Path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\RimWorld\\Mods\\rjw-events",
+    "Name": "RJW-Events"
+  },
+  {
+    "PackageId": "otyoty.sizedapparel",
+    "Path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\RimWorld\\Mods\\sized-apparel-zero",
+    "Name": "Sized Apparel for RJW (SAR version)"
+  },
+  {
+    "PackageId": "eltoro.sexreaction.si",
+    "Path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\RimWorld\\Mods\\rjw-elt-sexreaction-si",
+    "Name": "ElToros Sex Reactions - SI"
+  },
+  {
+    "PackageId": "abscon.privacy.please",
+    "Path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\RimWorld\\Mods\\privacy-please",
+    "Name": "Privacy, Please!"
+  },
+  {
+    "PackageId": "rimworld.ekss.rjwex",
+    "Path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\RimWorld\\Mods\\rjw-ex",
+    "Name": "RimJobWorld - Extension"
+  },
+  {
+    "PackageId": "rjw.lifeanddeath.animations",
+    "Path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\RimWorld\\Mods\\rjw-life-and-death-animations",
+    "Name": "RJW Life And Death Animations"
+  },
+  {
+    "PackageId": "rjw.menstruation",
+    "Path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\RimWorld\\Mods\\rjw_menstruation",
+    "Name": "RJW Menstruation Cycle"
+  },
+  {
+    "PackageId": "otyoty.sizedapparel.extended",
+    "Path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\RimWorld\\Mods\\sized-apparel-extended",
+    "Name": "Sized Apparel extended"
+  },
+  {
+    "PackageId": "hehehew.sizedapparelforslaves",
+    "Path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\RimWorld\\Mods\\sized-apparel-for-slaves",
+    "Name": "Sized Apparel for Slaves"
+  },
+  {
+    "PackageId": "teacher.uap",
+    "Path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\RimWorld\\Mods\\uap",
+    "Name": "Ultimate Animation Pack"
+  },
+  {
+    "PackageId": "tiantian.milkcum",
+    "Path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\RimWorld\\Mods\\rjw-cummilk-main",
+    "Name": "精液和母乳"
+  },
+  {
+    "PackageId": "dord.nuditymattersmore",
+    "Path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\RimWorld\\Mods\\nudity-matters-more-combined-edition",
+    "Name": "[OWL] NMM Combined Edition"
+  },
+  {
+    "PackageId": "eltoro.rjw.menstruation.resources",
+    "Path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\RimWorld\\Mods\\rjw-menstruation-resources",
+    "Name": "ElToros RJW Menstruation - Resources"
+  },
+  {
+    "PackageId": "vegapnk.cumpilation",
+    "Path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\RimWorld\\Mods\\MilkCum.Stub.Cumpilation",
+    "Name": "MilkCum Stub — Cumpilation"
+  },
+  {
+    "PackageId": "akaster.equalmilking",
+    "Path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\RimWorld\\Mods\\MilkCum.Stub.EqualMilking",
+    "Name": "MilkCum Stub — Equal Milking"
+  },
+  {
+    "PackageId": "moth.rjw.flavor",
+    "Path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\RimWorld\\Mods\\rjw-flavor-text",
+    "Name": "RJW Flavor Text"
+  },
+  {
+    "PackageId": "eltoro.rjw.menstruation.fluids",
+    "Path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\RimWorld\\Mods\\rjw-menstruation-fluids",
+    "Name": "ElToros RJW Menstruation - Fluids"
+  },
+  {
+    "PackageId": "vegapnk.rjw.genes",
+    "Path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\RimWorld\\Mods\\rjw-genes",
+    "Name": "RJW Genes"
+  },
+  {
+    "PackageId": "rjw.gonadzreloaded",
+    "Path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\RimWorld\\Mods\\gonadz-reloaded-master",
+    "Name": "RJW Gonadz Reloaded"
+  },
+  {
+    "PackageId": "rjw.parasite",
+    "Path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\RimWorld\\Mods\\rjw-parasite-project",
+    "Name": "RimJobWorld - Parasite"
+  },
+  {
+    "PackageId": "rim.job.world.pe",
+    "Path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\RimWorld\\Mods\\RJWPE",
+    "Name": "RimJobWorld Pedophilia Extension"
+  },
+  {
+    "PackageId": "archersaiter.rjw.traits",
+    "Path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\RimWorld\\Mods\\rjw-traits",
+    "Name": "RJW_Unleashed_Traits"
+  }
+]

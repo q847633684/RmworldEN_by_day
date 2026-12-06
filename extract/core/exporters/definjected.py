@@ -11,6 +11,10 @@ DefInjected 导出器
 import re
 from typing import List, Tuple, Any, Optional
 from utils.constants import SUBDIR_TYPE_DEFINJECTED
+from utils.lang_path_collision import (
+    merge_groups_by_output_path,
+    normalize_definjected_rel,
+)
 from utils.logging_config import get_logger
 from utils.ui_style import ui
 from utils.utils import sanitize_xml
@@ -80,12 +84,36 @@ class DefInjectedExporter(BaseExporter):
             output_dir, output_language, SUBDIR_TYPE_DEFINJECTED
         )
 
-        # 按 rel_path 分组，保留 en_text 用于导出注释
-        file_groups: dict = {}
+        # 按 rel_path 分组，保留 en_text；规范化路径并合并同名碰撞，避免整文件覆盖丢译
+        raw_groups: dict = {}
         for item in def_translations:
             key, text, tag, rel_path = item[:4]
             en_text = item[4] if len(item) >= 5 else text
-            file_groups.setdefault(rel_path, []).append((key, text, tag, en_text))
+            raw_groups.setdefault(rel_path or "UnknownDef/unknown.xml", []).append(
+                (key, text, tag, en_text)
+            )
+
+        def _on_collision(out_rel: str, src: str, first: str) -> None:
+            self.logger.warning(
+                "DefInjected 输出路径碰撞，已按 key 合并: %s ← [%s] 与 [%s]",
+                out_rel,
+                first,
+                src,
+            )
+            ui.print_warning(f"DefInjected 同名路径已合并: {out_rel}")
+
+        def _on_key_conflict(out_rel: str, key: object, _old, _new) -> None:
+            self.logger.warning(
+                "DefInjected 同路径下 key 重复，保留先出现的: %s @ %s", key, out_rel
+            )
+
+        file_groups = merge_groups_by_output_path(
+            raw_groups,
+            normalize_path=normalize_definjected_rel,
+            item_key=lambda it: it[0],
+            on_collision=_on_collision,
+            on_key_conflict=_on_key_conflict,
+        )
 
         for _, (rel_path, translations) in ui.iter_with_progress(
             file_groups.items(),

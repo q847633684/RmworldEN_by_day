@@ -90,7 +90,9 @@ def handle_batch_vanilla_extract() -> Optional[str]:
     ui.print_success(f"找到 {len(vanilla_list)} 个 Vanilla 前缀模组")
     ui.print_header("选择游戏版本")
     ui.print_info("批量提取将统一使用所选版本，不会自动回退到其他版本。")
-    batch_version = prompt_choose_from_list(["1.6", "1.5"], "请选择版本：", default="1")
+    batch_version = prompt_choose_from_list(
+        ["1.7", "1.6", "1.5"], "请选择版本：", default="1"
+    )
     if batch_version is None:
         return
     ui.print_success(f"已选择版本: {batch_version}")
@@ -133,10 +135,21 @@ def handle_batch_vanilla_extract() -> Optional[str]:
     success_list: List[Tuple[str, str, str]] = []  # (mod_dir, mod_name, safe_name)
 
     tasks = []
+    seen_safe: Dict[str, str] = {}
     for mod_dir, mod_name in vanilla_list:
         safe_name = sanitize_mod_name_for_path(mod_name)
         if not safe_name:
             safe_name = Path(mod_dir).name
+        if safe_name in seen_safe:
+            ui.print_warning(
+                f"输出目录名冲突: '{safe_name}' "
+                f"← [{seen_safe[safe_name]}] 与 [{mod_name}]，后提取会写入同一文件夹"
+            )
+            # 用 packageId 后缀消歧，避免同名互盖
+            pkg = get_package_id_from_about(mod_dir) or Path(mod_dir).name
+            safe_name = f"{safe_name}__{sanitize_mod_name_for_path(pkg) or pkg}"
+            ui.print_info(f"  已改用: {safe_name}")
+        seen_safe[safe_name] = mod_name
         out_dir = str(output_base_path / safe_name)
         tasks.append((mod_dir, out_dir, batch_version, mod_name, safe_name))
 

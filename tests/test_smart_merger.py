@@ -44,3 +44,65 @@ def test_smart_merge_empty_input():
     # output_priority 下输出数据会被保留
     assert len(merged) == 1
     assert merged[0][0] == "key1"
+
+
+def test_path_rename_migrates_zh_and_marks_old_outdated():
+    """同 key 仅文件名变化：旧中文迁入新路径，旧路径标删除"""
+    key = "ThingDef/Cat.label"
+    inp = [(key, "Cat", "label", "ThingDef/Races_Cats.xml", "Cat")]
+    out = [(key, "猫", "label", "ThingDef/ThingDef.xml", "Cat")]
+    merged, stats = SmartMerger.smart_merge_translations(
+        inp,
+        out,
+        match_by_rel_path=True,
+        strip_def_type_from_key=True,
+    )
+    by_path = {}
+    for item in merged:
+        by_path.setdefault(item[3], []).append(item)
+
+    new_items = by_path["ThingDef/Races_Cats.xml"]
+    old_items = by_path["ThingDef/ThingDef.xml"]
+    assert len(new_items) == 1
+    assert new_items[0][0] == "Cat.label"
+    assert new_items[0][1] == "猫"
+    assert "已迁入原译文" in (new_items[0][5] or "")
+    assert len(old_items) == 1
+    assert "过时key，需删除" in (old_items[0][5] or "")
+    assert stats.get("migrated_count") == 1
+    assert stats.get("new_count") == 0
+    assert stats.get("outdated_count") == 1
+
+
+def test_path_rename_true_new_key_still_added():
+    """无旧译文可迁时仍按新增处理"""
+    inp = [("ThingDef/Dog.label", "Dog", "label", "ThingDef/Dogs.xml", "Dog")]
+    out = [("ThingDef/Cat.label", "猫", "label", "ThingDef/ThingDef.xml", "Cat")]
+    merged, stats = SmartMerger.smart_merge_translations(
+        inp, out, match_by_rel_path=True, strip_def_type_from_key=True
+    )
+    assert stats.get("new_count") == 1
+    assert stats.get("migrated_count") == 0
+    assert stats.get("outdated_count") == 1
+    added = [m for m in merged if "新增于" in (m[5] or "")]
+    assert len(added) == 1
+    assert added[0][1] == "Dog"
+
+
+def test_same_path_unchanged_not_migrated():
+    """路径未变且英文未变：计为不变，不走迁移"""
+    key = "ThingDef/Cat.label"
+    # 输入来自 Defs（text=英文）；输出为已有译文（text=中文, en=英文）
+    inp = [(key, "Cat", "label", "ThingDef/Races_Cats.xml", "Cat")]
+    out = [(key, "猫", "label", "ThingDef/Races_Cats.xml", "Cat")]
+    merged, stats = SmartMerger.smart_merge_translations(
+        inp,
+        out,
+        include_unchanged=True,
+        match_by_rel_path=True,
+        strip_def_type_from_key=True,
+    )
+    assert stats.get("unchanged_count") == 1
+    assert stats.get("migrated_count") == 0
+    assert len(merged) == 1
+    assert merged[0][1] == "猫"

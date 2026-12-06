@@ -169,6 +169,7 @@ class SmartMerger:
         智能合并，默认按 key 匹配。
         - strip_def_type_from_key=True 时，写出用 key 去除 def_type 前缀
         - match_by_rel_path=True 时，按 (key, rel_path) 匹配，输入 rel_path 需已规范为 def_type/文件名.xml
+          若同 key 仅文件名变化：旧路径标删除，旧中文迁入新路径（避免假「过时+新增」）
         """
         start_time = time.time()
         logger = get_logger(f"{__name__}.smart_merge_translations")
@@ -182,18 +183,39 @@ class SmartMerger:
             k, rp = it[0], (it[3] or "").replace("\\", "/")
             return (k, rp) if match_by_rel_path else k
 
+        def _norm_rel(rp: Any) -> str:
+            return (rp or "").replace("\\", "/")
+
+        def _target_rel(in_item: tuple) -> str:
+            key = in_item[0]
+            def_type = key.split("/", 1)[0] if "/" in key else ""
+            orig_rel = _norm_rel(in_item[3])
+            filename = os.path.basename(orig_rel) or (
+                f"{def_type}.xml" if def_type else "def.xml"
+            )
+            return f"{def_type}/{filename}" if def_type else orig_rel
+
         input_map: Dict[Any, tuple] = {_map_key(it): it for it in input_data}
         output_map: Dict[Any, List[tuple]] = {}
         for item in output_data:
             mk = _map_key(item)
             output_map.setdefault(mk, []).append(item)
 
+        # 仅文件名变更时：按 key 找回旧译文（旧 rel_path 对不上新 rel_path）
+        output_by_key: Dict[str, List[Tuple[Any, tuple]]] = {}
+        if match_by_rel_path:
+            for mk, items in output_map.items():
+                for out_item in items:
+                    output_by_key.setdefault(out_item[0], []).append((mk, out_item))
+
         merged = []
         unchanged_count = 0
         updated_count = 0
         new_count = 0
+        migrated_count = 0
         today = datetime.date.today().isoformat()
         processed_input_keys: Set[Any] = set()
+        migrated_output_keys: Set[Any] = set()
 
         for map_key, out_items in output_map.items():
             in_item = input_map.get(map_key)
@@ -235,13 +257,48 @@ class SmartMerger:
             if map_key in processed_input_keys or map_key in output_map:
                 continue
             key = in_item[0]
+            rel_path = _target_rel(in_item)
+            wk = _write_key(key)
+
+            # 同 key 出现在旧文件名：迁入原中文，旧路径稍后标删除
+            donor = None
+            if match_by_rel_path:
+                for out_mk, out_item in output_by_key.get(key, []):
+                    if out_mk in input_map or out_mk in migrated_output_keys:
+                        continue
+                    donor = (out_mk, out_item)
+                    break
+
+            if donor is not None:
+                out_mk, out_item = donor
+                migrated_output_keys.add(out_mk)
+                processed_input_keys.add(map_key)
+                migrated_count += 1
+                old_rel = _norm_rel(out_item[3])
+                old_en = (out_item[4] or "").strip()
+                old_zh = out_item[1]
+                new_en = in_item[1]
+                norm_new = SmartMerger._normalize_html_entities(new_en)
+                norm_old_en = SmartMerger._normalize_html_entities(out_item[4])
+                if norm_old_en and norm_new != norm_old_en and old_en != (old_zh or "").strip():
+                    history = (
+                        f"文件路径变更，已迁入原译文；英文源已更新，待重新翻译；"
+                        f"原路径: '{old_rel}' -> '{rel_path}', "
+                        f"原译文: '{old_zh}', 原英文: '{out_item[4]}' -> 新英文: '{new_en}', 更新于{today}"
+                    )
+                    # 英文变了：译文仍迁入，便于人工对照；正文暂留旧中文
+                    merged.append((wk, old_zh, in_item[2], rel_path, new_en, history))
+                else:
+                    history = (
+                        f"文件路径变更，已迁入原译文；"
+                        f"原路径: '{old_rel}' -> '{rel_path}', 更新于{today}"
+                    )
+                    merged.append((wk, old_zh, in_item[2], rel_path, new_en, history))
+                continue
+
             new_count += 1
-            def_type = key.split("/", 1)[0] if "/" in key else ""
-            orig_rel = (in_item[3] or "").replace("\\", "/")
-            filename = os.path.basename(orig_rel) or (f"{def_type}.xml" if def_type else "def.xml")
-            rel_path = f"{def_type}/{filename}" if def_type else orig_rel
             merged.append((
-                _write_key(key), in_item[1], in_item[2], rel_path, in_item[4],
+                wk, in_item[1], in_item[2], rel_path, in_item[4],
                 f"翻译内容: '{in_item[1]}',新增于{today}",
             ))
 
@@ -260,7 +317,13 @@ class SmartMerger:
             key = out_items[0][0] if out_items else (map_key[0] if isinstance(map_key, tuple) else map_key)
             field = key.split(".")[-1].strip() if "." in key else key.strip()
             field_lower = (field or "").lower()
-            history_outdated = "过时key，需删除" if field_lower in _translation_fields else "未识别字段，谨慎删除"
+            # 已迁入新文件的旧路径：一律删除；其余按字段识别
+            if map_key in migrated_output_keys:
+                history_outdated = "过时key，需删除"
+            elif field_lower in _translation_fields:
+                history_outdated = "过时key，需删除"
+            else:
+                history_outdated = "未识别字段，谨慎删除"
             for out_item in out_items:
                 outdated_count += 1
                 merged.append((_write_key(key), out_item[1], out_item[2], out_item[3], "", history_outdated))
@@ -273,6 +336,7 @@ class SmartMerger:
             "unchanged_count": unchanged_count,
             "updated_count": updated_count,
             "new_count": new_count,
+            "migrated_count": migrated_count,
             "outdated_count": outdated_count,
             "merge_strategy": merge_strategy,
             "preserve_metadata": preserve_metadata,
@@ -295,6 +359,7 @@ class SmartMerger:
             unchanged=unchanged_count,
             updated=updated_count,
             new=new_count,
+            migrated=migrated_count,
         )
 
         SmartMerger._log_merge_stats(
@@ -302,6 +367,7 @@ class SmartMerger:
             unchanged_count=stats.get("unchanged_count", 0),
             updated_count=stats.get("updated_count", 0),
             new_count=stats.get("new_count", 0),
+            migrated_count=stats.get("migrated_count", 0),
             outdated_count=stats.get("outdated_count", 0),
             total_input=stats.get("total_input", 0),
         )
@@ -336,6 +402,7 @@ class SmartMerger:
         logger.info("  未变化项目: %d (跳过)", stats.get("unchanged_count", 0))
         logger.info("  需要更新项目: %d", stats.get("updated_count", 0))
         logger.info("  新增项目: %d", stats.get("new_count", 0))
+        logger.info("  路径迁移项目: %d (旧中文迁入新文件)", stats.get("migrated_count", 0))
         logger.info("  过时项目: %d (需删除)", stats.get("outdated_count", 0))
         logger.info("  最终输出项目: %d", stats.get("merged_count", 0))
         logger.info("  合并策略: %s", stats.get("merge_strategy", "unknown"))
