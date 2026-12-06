@@ -187,13 +187,16 @@ class SmartMerger:
             return (rp or "").replace("\\", "/")
 
         def _target_rel(in_item: tuple) -> str:
+            # 延迟导入避免循环依赖
+            from extract.workflow.rel_path_converter import source_defs_basename
+
             key = in_item[0]
-            def_type = key.split("/", 1)[0] if "/" in key else ""
-            orig_rel = _norm_rel(in_item[3])
-            filename = os.path.basename(orig_rel) or (
-                f"{def_type}.xml" if def_type else "def.xml"
+            def_type = (
+                (in_item[5] if len(in_item) >= 6 else None)
+                or (key.split("/", 1)[0] if "/" in key else "")
             )
-            return f"{def_type}/{filename}" if def_type else orig_rel
+            filename = source_defs_basename(_norm_rel(in_item[3]), def_type or "")
+            return f"{def_type}/{filename}" if def_type else filename
 
         input_map: Dict[Any, tuple] = {_map_key(it): it for it in input_data}
         output_map: Dict[Any, List[tuple]] = {}

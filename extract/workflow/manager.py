@@ -579,22 +579,33 @@ class TemplateManager:
 
         # 步骤3：智能合并（key 含 def_type，无需 scope）
         # 合并策略与元数据由调用方决定：保留现有翻译目录的 tag/rel_path，写回时路径正确
-        keyed_translations, keyed_stats = SmartMerger.smart_merge_translations(
-            input_data=input_keyed,
-            output_data=output_keyed,
-            include_unchanged=False,
-            merge_strategy="output_priority",
-            preserve_metadata=True,
-        )
-        def_translations, def_stats = SmartMerger.smart_merge_translations(
-            input_data=input_def,
-            output_data=output_def,
-            include_unchanged=False,
-            merge_strategy="output_priority",
-            preserve_metadata=True,
-            strip_def_type_from_key=True,
-            match_by_rel_path=True,
-        )
+        # 某一侧输入为空时禁止合并该侧，否则会把已有译文全部标成「过时」并误删
+        keyed_translations, keyed_stats = [], {}
+        if input_keyed:
+            keyed_translations, keyed_stats = SmartMerger.smart_merge_translations(
+                input_data=input_keyed,
+                output_data=output_keyed,
+                include_unchanged=False,
+                merge_strategy="output_priority",
+                preserve_metadata=True,
+            )
+        elif output_keyed:
+            ui.print_info("  本内容根无 Keyed 输入，跳过 Keyed 合并（保留已有）")
+
+        def_translations, def_stats = [], {}
+        if input_def:
+            def_translations, def_stats = SmartMerger.smart_merge_translations(
+                input_data=input_def,
+                output_data=output_def,
+                include_unchanged=False,
+                merge_strategy="output_priority",
+                preserve_metadata=True,
+                strip_def_type_from_key=True,
+                match_by_rel_path=True,
+            )
+        elif output_def:
+            ui.print_info("  本内容根无 Defs/DefInjected 输入，跳过 DefInjected 合并（保留已有）")
+
         # 写入合并结果（仅更新、新增、过时等，不含「不变」）
         if keyed_translations:
             self._write_merged_translations(
@@ -605,8 +616,7 @@ class TemplateManager:
             self._write_merged_translations(
                 def_translations, output_dir, output_language, DEFINJECTED_DIR, def_stats
             )
-        else:
-            # DefInjected 参与合并但无需写入时，与 Keyed 同格式单行统计
+        elif def_stats:
             total_def = def_stats.get("merged_count", 0) + def_stats.get(
                 "unchanged_count", 0
             )
@@ -844,6 +854,13 @@ class TemplateManager:
                 output_file.parent.mkdir(parents=True, exist_ok=True)
                 root = processor.create_element("LanguageData")
 
+            # 本批已迁入新路径的 key：旧路径过时项才允许物理删除
+            migrated_keys = {
+                it[0]
+                for it in merged
+                if len(it) > 5 and "已迁入原译文" in (it[5] or "")
+            }
+
             # 更新或添加翻译条目
             for key, test, _, _, en_test, history in sorted(items, key=lambda x: x[0]):
                 # 清理标签名：保留连字符（defName 可含连字符如 TM_Mecha-Golem_EarthCoreHD），其余非法字符替换为点
@@ -852,8 +869,10 @@ class TemplateManager:
                     clean_key = "_" + clean_key
 
                 hist_text = (history or "").strip()
-                should_delete = (
-                    "过时key，需删除" in hist_text or "重复key，需删除" in hist_text
+                # 仅删除：重复 key，或「过时且同 key 已迁入新文件」；
+                # 普通过时只写注释，避免空内容根把全部中文误删
+                should_delete = ("重复key，需删除" in hist_text) or (
+                    "过时key，需删除" in hist_text and key in migrated_keys
                 )
 
                 # 查找现有元素
