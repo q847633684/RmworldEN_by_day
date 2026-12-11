@@ -22,8 +22,20 @@ from utils.ui_style import ui
 
 
 def _worker_init() -> None:
-    """子进程的 stdout 转到 stderr，避免命令行 --json 模式的 stdout 被子进程输出污染。"""
+    """子进程初始化：stdout 转到 stderr、强制 UTF-8、禁止交互 input()，避免 spawn 编码错或挂起。"""
+    import builtins
+
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8")
+        except (AttributeError, ValueError):
+            pass
     sys.stdout = sys.stderr
+
+    def _refuse_input(prompt: str = "") -> str:
+        raise RuntimeError(f"并行子进程不允许交互输入（提示: {str(prompt).strip()!r}）")
+
+    builtins.input = _refuse_input
 
 
 def _batch_extract_one(
@@ -51,9 +63,11 @@ DEFAULT_WORKSHOP_CONTENT = (
 )
 
 
-def scan_vanilla_mods(workshop_content_dir: str) -> List[Tuple[str, str]]:
+def scan_vanilla_mods(
+    workshop_content_dir: str, prefix: str = "Vanilla"
+) -> List[Tuple[str, str]]:
     """
-    扫描 Workshop 目录，返回名字以 Vanilla 开头的模组列表。
+    扫描 Workshop 目录，返回 About 名字以 prefix 开头的模组列表；prefix 为空串时返回全部。
 
     Returns:
         [(mod_dir_abs, mod_display_name), ...]
@@ -66,7 +80,7 @@ def scan_vanilla_mods(workshop_content_dir: str) -> List[Tuple[str, str]]:
         if not sub.is_dir():
             continue
         name = get_mod_name_from_about(str(sub))
-        if name and name.strip().startswith("Vanilla"):
+        if name and (not prefix or name.strip().startswith(prefix)):
             result.append((str(sub.resolve()), name.strip()))
     return result
 

@@ -138,6 +138,7 @@ application.log
 # 临时文件
 tmp/
 temp/
+.cache/
 *.tmp
 *.bak
 
@@ -158,3 +159,7 @@ config/user_config.json
 # 备份文件
 *.backup
 *.orig
+
+# Java 翻译器编译产物（本地保留，用 build.bat/build.sh 重新生成）
+translate/core/java_translate/RimWorldBatchTranslate/target/
+

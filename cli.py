@@ -56,7 +56,18 @@ def _force_utf8() -> None:
             pass
 
 
-_RESULT_STREAM = sys.stdout  # main() 中会在业务执行期间把 sys.stdout 转到 stderr，结果仍写到此处
+_RESULT_STREAM = None  # 在 main() 入口内动态捕获 sys.stdout，避免导入时绑定失效
+_JSON_ON_ARG_ERROR = False
+
+
+class _JsonFriendlyArgumentParser(argparse.ArgumentParser):
+    """参数错误时若命令行含 --json，同步输出结构化 JSON 到 stdout。"""
+
+    def error(self, message: str):
+        if _JSON_ON_ARG_ERROR:
+            _write_json({"ok": False, "error": message, "exit_code": 2})
+            self.exit(2)
+        super().error(message)
 
 
 def _call(args: argparse.Namespace, fn: Callable[..., Any], *fn_args: Any, **fn_kwargs: Any) -> Any:
@@ -65,8 +76,9 @@ def _call(args: argparse.Namespace, fn: Callable[..., Any], *fn_args: Any, **fn_
 
 
 def _write_json(payload: Dict[str, Any]) -> None:
-    _RESULT_STREAM.write(json.dumps(payload, ensure_ascii=False, indent=2) + "\n")
-    _RESULT_STREAM.flush()
+    stream = _RESULT_STREAM if _RESULT_STREAM is not None else sys.stdout
+    stream.write(json.dumps(payload, ensure_ascii=False, indent=2) + "\n")
+    stream.flush()
 
 
 def _emit(args: argparse.Namespace, payload: Dict[str, Any], lines: Optional[List[str]] = None) -> int:
@@ -186,16 +198,17 @@ def cmd_import_csv(args: argparse.Namespace) -> int:
 
 
 def cmd_extract_batch(args: argparse.Namespace) -> int:
-    """批量提取 Workshop 中名字以 Vanilla 开头的模组。"""
+    """批量提取 Workshop 中指定前缀的模组（默认 Vanilla，传空串扫全部）。"""
     from extract.batch_extract import run_batch_vanilla_extract, scan_vanilla_mods
 
     err = _require_dir(args.workshop, "Workshop 目录")
     if err:
         return _fail(args, err, "extract-batch")
 
-    mods = scan_vanilla_mods(args.workshop)
+    mods = scan_vanilla_mods(args.workshop, prefix=args.prefix)
     if not mods:
-        return _fail(args, "未找到名字以 Vanilla 开头的模组", "extract-batch")
+        label = f"前缀为 {args.prefix!r} 的" if args.prefix else ""
+        return _fail(args, f"未找到{label}模组", "extract-batch")
 
     result = _call(
         args,
@@ -256,14 +269,20 @@ def cmd_extract(args: argparse.Namespace) -> int:
 
 
 def cmd_check(args: argparse.Namespace) -> int:
-    """校验根目录 Languages/<语言> 下的 XML 可解析性与重复 Keyed 键。"""
+    """校验 Languages/<语言> 下的 XML 可解析性与重复 Keyed 键。"""
     from batch.checks import check_chinese_translations
 
     err = _require_dir(args.root, "根目录")
     if err:
         return _fail(args, err, "check")
 
-    report = _call(args, check_chinese_translations, args.root, language=args.language)
+    report = _call(
+        args,
+        check_chinese_translations,
+        args.root,
+        language=args.language,
+        recursive=args.recursive,
+    )
     payload: Dict[str, Any] = {
         "ok": report["ok"],
         "command": "check",
@@ -271,10 +290,13 @@ def cmd_check(args: argparse.Namespace) -> int:
         **report,
     }
     lines = [
-        f"校验：检查 {report['xml_files']} 个 XML，解析错误 {len(report['parse_errors'])} 个",
+        f"校验：检查 {report['xml_files']} 个 XML（{report['lang_dirs_checked']} 个语言目录），"
+        f"解析错误 {len(report['parse_errors'])} 个",
         f"重复键：译文相同 {report['duplicate_keys_same_value']} 个，"
         f"译文不同 {report['duplicate_keys_different_value_count']} 个",
     ]
+    if report.get("warning"):
+        lines.append(f"警告：{report['warning']}")
     for item in report["parse_errors"]:
         lines.append(f"  · 解析失败: {item['file']}: {item['error']}")
     return _emit(args, payload, lines)
@@ -398,7 +420,7 @@ def cmd_resolve_definjected(args: argparse.Namespace) -> int:
 
 
 def cmd_scan_untranslated(args: argparse.Namespace) -> int:
-    """扫描汉化包中仍为英文原文的条目，生成 all.json 与 todo_NN.tsv。"""
+    """扫描汉化包中仍为英文原文的条目，生成 all.json、todo_NN.tsv 与 hints_NN.json。"""
     from batch.untranslated import scan_untranslated
 
     err = _require_dir(args.root, "汉化包根目录")
@@ -415,6 +437,7 @@ def cmd_scan_untranslated(args: argparse.Namespace) -> int:
             chunk_size=args.chunk_size,
             force=args.force,
             include_root=args.include_root,
+            with_hints=not args.no_hints,
         )
     except FileExistsError as e:
         return _fail(args, str(e), "scan-untranslated")
@@ -437,13 +460,16 @@ def cmd_apply_tsv(args: argparse.Namespace) -> int:
     if not (Path(args.work_dir) / "all.json").is_file():
         return _fail(args, f"工作目录缺少 all.json: {args.work_dir}", "apply-tsv")
 
-    result = _call(args, apply_translations, args.work_dir, args.root, apply=args.apply)
+    result = _call(
+        args, apply_translations, args.work_dir, args.root, apply=args.apply, strict=args.strict
+    )
     payload = {"command": "apply-tsv", "root": args.root, "work_dir": args.work_dir, **result}
     s = result["stats"]
     lines = [
         f"{'写入' if args.apply else '预检(dry-run)'}：更新 {s['changed']} 条，涉及 {s['files_changed']} 个文件",
         f"跳过：原文相同 {s['identity']}，已是该译文 {s['already_applied']}，"
-        f"保留已有中文 {s['kept_existing']}，无译文 {s['no_translation']}；不匹配 {result['mismatch_count']}",
+        f"保留已有中文 {s['kept_existing']}，无译文 {s['no_translation']}；"
+        f"不匹配 {result['mismatch_count']}，红线告警 {result['lint_error_count']}",
     ]
     if result["backup_dir"]:
         lines.append(f"备份: {result['backup_dir']}")
@@ -451,11 +477,53 @@ def cmd_apply_tsv(args: argparse.Namespace) -> int:
 
 
 def cmd_glossary(args: argparse.Namespace) -> int:
-    """术语表：search / set / delete / import（自定义表优先，基础词典只读）。"""
+    """术语表：search / set / delete / import（自定义表优先，基础词典走 SQLite 缓存）。"""
     from glossary import custom
 
     action = args.action
     if action == "search":
+        if args.from_tsv:
+            tsv_path = Path(args.from_tsv)
+            if not tsv_path.is_file():
+                return _fail(args, f"TSV 文件不存在: {args.from_tsv}", "glossary")
+            texts = []
+            with open(tsv_path, encoding="utf-8-sig") as f:
+                for line in f:
+                    parts = line.rstrip("\r\n").split("\t")
+                    if parts and parts[-1].strip():
+                        texts.append(parts[-1])
+            hints = _call(args, custom.extract_hints_for_texts, texts)
+            payload = {
+                "ok": True,
+                "command": "glossary",
+                "action": "search",
+                "from_tsv": args.from_tsv,
+                "custom_count": len(hints["custom"]),
+                "official_count": len(hints["official"]),
+                **hints,
+            }
+            lines = [f"命中：自定义 {len(hints['custom'])} 条，官方 {len(hints['official'])} 条"]
+            return _emit(args, payload, lines)
+
+        if args.queries:
+            batch_res = _call(
+                args,
+                custom.search_batch,
+                args.queries,
+                exact=args.exact,
+                limit_per_query=args.limit,
+                include_base=not args.no_base,
+            )
+            payload = {
+                "ok": True,
+                "command": "glossary",
+                "action": "search",
+                "query_count": len(batch_res),
+                "results": batch_res,
+            }
+            lines = [f"{q}: {len(v)} 条" for q, v in batch_res.items()] or ["无匹配"]
+            return _emit(args, payload, lines)
+
         results = _call(
             args,
             custom.search,
@@ -515,11 +583,13 @@ def cmd_glossary(args: argparse.Namespace) -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(
+    parser = _JsonFriendlyArgumentParser(
         prog="cli.py",
         description="Day Translation 非交互命令行（所有参数必须显式提供）",
     )
-    sub = parser.add_subparsers(dest="command", required=True, metavar="COMMAND")
+    sub = parser.add_subparsers(
+        dest="command", required=True, metavar="COMMAND", parser_class=_JsonFriendlyArgumentParser
+    )
 
     def add_common(p: argparse.ArgumentParser) -> None:
         p.add_argument("--json", action="store_true", help="结果以 JSON 输出到 stdout")
@@ -541,12 +611,13 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--language", default=None, help="语言目录名，默认取配置中的中文语言")
     p.set_defaults(func=cmd_import_csv)
 
-    p = sub.add_parser("extract-batch", help="批量提取 Workshop 中 Vanilla 前缀模组")
+    p = sub.add_parser("extract-batch", help="批量提取 Workshop 中指定前缀模组（默认 Vanilla）")
     add_common(p)
     p.add_argument("--workshop", required=True, help="Workshop 内容目录，如 .../steamapps/workshop/content/294100")
     p.add_argument("--version", required=True, help="游戏版本目录，如 1.7")
     p.add_argument("--output", required=True, help="输出根目录，每个模组导出到 其下/模组名/")
     p.add_argument("--workers", type=int, default=4, help="并行进程数 1-8，默认 4（1 为顺序执行）")
+    p.add_argument("--prefix", default="Vanilla", help="模组名前缀，默认 Vanilla；传空串 '' 扫全部")
     p.set_defaults(func=cmd_extract_batch)
 
     p = sub.add_parser("extract", help="提取单个模组（批量模式默认选项）")
@@ -556,10 +627,11 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--version", default=None, help="版本目录，如 1.7；模组含 LoadFolders.xml 时用于选择版本")
     p.set_defaults(func=cmd_extract)
 
-    p = sub.add_parser("check", help="校验根目录 Languages/<语言> 的 XML 可解析性与重复 Keyed 键")
+    p = sub.add_parser("check", help="校验 Languages/<语言> 的 XML 可解析性与重复 Keyed 键")
     add_common(p)
-    p.add_argument("--root", required=True, help="汉化包根目录（含 Languages/<语言>）")
+    p.add_argument("--root", required=True, help="汉化包根目录")
     p.add_argument("--language", default=None, help="语言目录名，默认取配置中的中文语言")
+    p.add_argument("--recursive", "--all", dest="recursive", action="store_true", help="递归校验所有子目录（含版本目录如 1.7/）")
     p.set_defaults(func=cmd_check)
 
     p = sub.add_parser("import-template", help="导入单个模组 CSV 到其翻译模板目录")
@@ -590,7 +662,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--root", required=True, help="汉化包根、版本槽或单个模组目录")
     p.set_defaults(func=cmd_resolve_definjected)
 
-    p = sub.add_parser("scan-untranslated", help="扫描仍为英文原文的条目，生成 all.json 与 todo_NN.tsv")
+    p = sub.add_parser("scan-untranslated", help="扫描仍为英文原文的条目，生成 all.json、todo_NN.tsv 与 hints_NN.json")
     add_common(p)
     p.add_argument("--root", required=True, help="汉化包根目录（如 Vanilla-Expanded-ZH）")
     p.add_argument("--out-dir", required=True, help="工作目录（须为新目录，已有 all.json 时需 --force）")
@@ -598,6 +670,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--language", default=None, help="语言目录名，默认取配置中的中文语言")
     p.add_argument("--force", action="store_true", help="覆盖工作目录中已有的 all.json 与 todo 分片")
     p.add_argument("--include-root", action="store_true", help="同时扫描根目录 Languages/（汇总副本，默认跳过）")
+    p.add_argument("--no-hints", action="store_true", help="跳过生成 hints_NN.json 术语提示文件")
     p.set_defaults(func=cmd_scan_untranslated)
 
     p = sub.add_parser("apply-tsv", help="把 zh_*.tsv 回写到汉化包 XML（默认 dry-run）")
@@ -605,14 +678,20 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--work-dir", required=True, help="scan-untranslated 的工作目录（含 all.json 与 zh_*.tsv）")
     p.add_argument("--root", required=True, help="汉化包根目录（与 scan 时一致）")
     p.add_argument("--apply", action="store_true", help="真正写入 XML；不加则只预检")
+    p.add_argument("--strict", action="store_true", help="红线 lint 违例时阻断写入并返回 ok=false")
     p.set_defaults(func=cmd_apply_tsv)
 
     p = sub.add_parser("glossary", help="术语表：查询 / 新增修正 / 删除 / 批量导入（自定义表优先）")
-    gsub = p.add_subparsers(dest="action", required=True, metavar="ACTION")
+    gsub = p.add_subparsers(
+        dest="action", required=True, metavar="ACTION", parser_class=_JsonFriendlyArgumentParser
+    )
 
-    g = gsub.add_parser("search", help="查询术语（英文或中文子串，--exact 仅精确英文）")
+    g = gsub.add_parser("search", help="查询术语（支持单查 --query、批量 --queries、分片 --from-tsv）")
     add_common(g)
-    g.add_argument("--query", required=True)
+    qgrp = g.add_mutually_exclusive_group(required=True)
+    qgrp.add_argument("--query", help="单个查询词（英文或中文子串）")
+    qgrp.add_argument("--queries", nargs="+", metavar="Q", help="批量查询多个词")
+    qgrp.add_argument("--from-tsv", metavar="FILE", help="从 todo_NN.tsv 自动提取命中术语")
     g.add_argument("--exact", action="store_true", help="只按英文精确匹配（忽略大小写）")
     g.add_argument("--limit", type=int, default=50)
     g.add_argument("--no-base", action="store_true", help="只查自定义表，不查基础词典")
@@ -640,9 +719,13 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: Optional[List[str]] = None) -> int:
+    global _RESULT_STREAM, _JSON_ON_ARG_ERROR
     _force_utf8()
     _setup_noninteractive()
-    args = build_parser().parse_args(argv)
+    _RESULT_STREAM = sys.stdout
+    raw_argv = argv if argv is not None else sys.argv[1:]
+    _JSON_ON_ARG_ERROR = "--json" in raw_argv
+    args = build_parser().parse_args(raw_argv)
     # --json 时，业务执行期间（包括模块导入时的日志/提示）的 stdout 全部改走 stderr
     redirect = contextlib.redirect_stdout(sys.stderr) if args.json else contextlib.nullcontext()
     try:

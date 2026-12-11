@@ -94,3 +94,26 @@ def test_search_without_base_only_returns_custom(tmp_path):
 
     assert len(results) == 1
     assert results[0]["source"] == "custom"
+
+
+def test_sqlite_cache_and_batch_search_and_hints(tmp_path):
+    custom_path = tmp_path / "custom.yaml"
+    base = _base_file(tmp_path)
+    cache_db = tmp_path / "glossary.db"
+    custom.upsert("Pawn", "殖民者", path=custom_path)
+
+    r1 = custom.search("pawn", exact=True, custom_path=custom_path, base_paths=[base], cache_db_path=cache_db)
+    assert cache_db.is_file()
+    assert len(r1) == 2
+    assert r1[0]["chinese"] == "殖民者"
+
+    batch = custom.search_batch(
+        ["Pawn", "Colony"], exact=True, custom_path=custom_path, base_paths=[base], cache_db_path=cache_db
+    )
+    assert batch["Pawn"][0]["chinese"] == "殖民者"
+    assert batch["Colony"][0]["chinese"] == "殖民地"
+
+    hints = custom.extract_hints_for_texts(
+        ["A Pawn visits the Colony"], custom_path=custom_path, base_paths=[base], cache_db_path=cache_db
+    )
+    assert any(h["english"] == "Pawn" for h in hints["custom"])

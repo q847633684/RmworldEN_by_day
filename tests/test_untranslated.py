@@ -7,7 +7,7 @@ import pytest
 PROJECT_ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from batch.untranslated import apply_translations, scan_untranslated  # noqa: E402
+from batch.untranslated import apply_translations, lint_translation, scan_untranslated, _to_raw  # noqa: E402
 
 
 def _make_pack(root: Path) -> Path:
@@ -130,3 +130,60 @@ def test_apply_accepts_legacy_two_column_tsv(tmp_path):
     result = apply_translations(str(work), str(pack), apply=False)
 
     assert result["stats"]["changed"] == 1
+
+
+def test_to_raw_escapes_bare_amp_and_angle_even_when_entity_present():
+    out = _to_raw("r_rule-&gt;A & B <color=#fff>光</color>")
+    assert out == "r_rule-&gt;A &amp; B &lt;color=#fff&gt;光&lt;/color&gt;"
+
+
+def test_apply_blocks_three_col_tsv_with_wrong_tag(tmp_path):
+    pack = _make_pack(tmp_path / "pack")
+    work = tmp_path / "work"
+    scan_untranslated(str(pack), str(work), with_hints=False)
+    (work / "zh_00.tsv").write_text("0\tWRONG.tag\t精致的椅子\n", encoding="utf-8")
+
+    target = pack / "1.7" / "Mod A" / "Languages" / "ChineseSimplified" / "DefInjected" / "Thing" / "Chairs.xml"
+    before = target.read_bytes()
+
+    result = apply_translations(str(work), str(pack), apply=True)
+
+    assert result["ok"] is False
+    assert result["mismatch_count"] == 1
+    assert result["mismatches"][0]["reason"] == "TSV_TAG_MISMATCH"
+    assert target.read_bytes() == before
+
+
+def test_lint_translation_catches_red_lines():
+    assert lint_translation("Hello {PAWN_nameDef}", "你好 [PAWN_nameDef]")
+    assert lint_translation("{PAWN_gender ? he : she}", "{PAWN_gender ？ 他 ： 她}")
+    assert lint_translation("Hi", "&lt;color=#fff&gt;你好")
+    assert lint_translation("Line1\\nLine2", "第一行/n第二行")
+    assert lint_translation("r_name(p=2)-&gt;Sun", "名称(p=2)-&gt;太阳")
+    assert lint_translation("Test", "文本.todo")
+    assert lint_translation("Hello {PAWN_nameDef} [x]", "你好 {PAWN_nameDef} [x]") == []
+    assert lint_translation("r_name(p=2)-&gt;Sun", "r_name(p=2)-&gt;太阳") == []
+
+
+def test_apply_strict_blocks_write_on_lint_error(tmp_path):
+    pack = _make_pack(tmp_path / "pack")
+    work = tmp_path / "work"
+    scan_untranslated(str(pack), str(work), with_hints=False)
+    (work / "zh_00.tsv").write_text("0\tThing.label\t文本.todo\n", encoding="utf-8")
+
+    target = pack / "1.7" / "Mod A" / "Languages" / "ChineseSimplified" / "DefInjected" / "Thing" / "Chairs.xml"
+    before = target.read_bytes()
+
+    result = apply_translations(str(work), str(pack), apply=True, strict=True)
+
+    assert result["ok"] is False
+    assert result["lint_error_count"] == 1
+    assert target.read_bytes() == before
+
+
+def test_scan_generates_hints_json(tmp_path):
+    pack = _make_pack(tmp_path / "pack")
+    work = tmp_path / "work"
+    summary = scan_untranslated(str(pack), str(work), with_hints=True)
+    assert len(summary["hint_files"]) == 1
+    assert Path(summary["hint_files"][0]).is_file()

@@ -1,8 +1,9 @@
 """
-汉化包根目录校验（非交互）
-供命令行 `cli.py aggregate --check` 使用，检查汇总后的中文翻译是否可用。
+汉化包翻译校验（非交互）
+供命令行 `cli.py check` 与 `cli.py aggregate --check` 使用。
 
 检查项：
+- 是否存在至少一个 XML 文件（xml_files == 0 时 ok=False，避免假绿灯）
 - 解析错误：Languages/<中文>/**/*.xml 是否都能被 XML 解析（失败则 ok=False）
 - 重复 Keyed 键：同一键出现在多个文件中；译文相同仅计数，译文不同则列出（仅警告）
 """
@@ -14,21 +15,32 @@ from typing import Any, Dict, List, Optional, Tuple
 MAX_LISTED_DIFFERENT_KEYS = 50
 
 
+def _find_lang_dirs(root: Path, lang: str, recursive: bool) -> List[Path]:
+    if not recursive:
+        d = root / "Languages" / lang
+        return [d] if d.is_dir() else []
+    found: List[Path] = []
+    for lp in sorted(root.rglob("Languages")):
+        if not lp.is_dir():
+            continue
+        d = lp / lang
+        if d.is_dir():
+            found.append(d)
+    return found
+
+
 def check_chinese_translations(
-    root_dir: str, language: Optional[str] = None
+    root_dir: str,
+    language: Optional[str] = None,
+    recursive: bool = False,
 ) -> Dict[str, Any]:
     """
-    校验 root_dir/Languages/<language> 下的中文翻译文件。
+    校验 root_dir 下的中文翻译文件。
 
-    Returns:
-        {
-            "ok": 无解析错误为 True,
-            "xml_files": 检查的 XML 文件数,
-            "parse_errors": [{"file", "error"}, ...],
-            "duplicate_keys_same_value": 重复键且译文相同的数量,
-            "duplicate_keys_different_value_count": 重复键且译文不同的数量,
-            "duplicate_keys_different_value": 前 N 个译文不同的重复键详情,
-        }
+    Args:
+        root_dir: 汉化包根目录
+        language: 语言目录名，默认从配置读取
+        recursive: False 只查 <root>/Languages/<lang>；True 递归查所有子目录（含版本目录 1.7/...）
     """
     from user_config import UserConfigManager
 
@@ -37,11 +49,13 @@ def check_chinese_translations(
     keyed_name = config.language_config.get_value("keyed_dir", "Keyed")
 
     root = Path(root_dir)
-    lang_dir = root / "Languages" / lang
+    lang_dirs = _find_lang_dirs(root, lang, recursive=recursive)
 
     parse_errors: List[Dict[str, str]] = []
     xml_count = 0
-    if lang_dir.is_dir():
+    key_entries: Dict[str, List[Tuple[str, str]]] = {}
+
+    for lang_dir in lang_dirs:
         for xml_file in sorted(lang_dir.rglob("*.xml")):
             xml_count += 1
             try:
@@ -49,19 +63,17 @@ def check_chinese_translations(
             except ET.ParseError as e:
                 parse_errors.append({"file": _rel(xml_file, root), "error": str(e)})
 
-    # 收集 Keyed 中的 键 -> [(文件, 译文)]
-    key_entries: Dict[str, List[Tuple[str, str]]] = {}
-    keyed_dir = lang_dir / keyed_name
-    if keyed_dir.is_dir():
-        for xml_file in sorted(keyed_dir.rglob("*.xml")):
-            try:
-                tree = ET.parse(xml_file)
-            except ET.ParseError:
-                continue  # 解析错误已在上面记录
-            rel = _rel(xml_file, root)
-            for child in tree.getroot():
-                value = (child.text or "").strip()
-                key_entries.setdefault(child.tag, []).append((rel, value))
+        keyed_dir = lang_dir / keyed_name
+        if keyed_dir.is_dir():
+            for xml_file in sorted(keyed_dir.rglob("*.xml")):
+                try:
+                    tree = ET.parse(xml_file)
+                except ET.ParseError:
+                    continue
+                rel = _rel(xml_file, root)
+                for child in tree.getroot():
+                    value = (child.text or "").strip()
+                    key_entries.setdefault(child.tag, []).append((rel, value))
 
     same_count = 0
     different: List[Dict[str, Any]] = []
@@ -78,9 +90,19 @@ def check_chinese_translations(
                 }
             )
 
+    warning: Optional[str] = None
+    if xml_count == 0:
+        warning = (
+            f"未找到任何 XML 文件（语言目录: Languages/{lang}"
+            + ("）" if recursive else "；若翻译在版本子目录请加 --recursive）")
+        )
+
     return {
-        "ok": not parse_errors,
+        "ok": xml_count > 0 and not parse_errors,
+        "recursive": recursive,
+        "lang_dirs_checked": len(lang_dirs),
         "xml_files": xml_count,
+        "warning": warning,
         "parse_errors": parse_errors,
         "duplicate_keys_same_value": same_count,
         "duplicate_keys_different_value_count": len(different),
