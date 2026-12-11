@@ -29,6 +29,13 @@ Non-interactive CLI for RimWorld localization tasks. All commands live in `cli.p
 | `glossary set` | `--en E`, `--zh Z` | `--context`, `--note` | `result` (added/updated), `overrides_base` |
 | `glossary delete` | `--en E` | — | `removed` |
 | `glossary import` | `--tsv FILE` | — | `added`, `updated`, `skipped` |
+| `glossary audit` | — | `--work-dir DIR` | `custom_vs_base_count`, `self_forbidden_count`, `work_violations` |
+| `apply-tsv` 报告 | (同上) | `--report PATH` | `change_count`, `report`, `written_files`, `blocked_reason` |
+| `restore` | `--work-dir DIR`, `--root DIR` | `--backup-dir DIR`, `--apply` | `backup_dir`, `file_count`, `restored` |
+| `doctor` | — | — | `ok`, `checks[]` |
+| `translate` | `--csv FILE` | `--out FILE`, `--engine auto\|java\|python` | `ok`, `output` |
+| `restore-placeholders` | `--csv FILE` | — | `ok`, `restored_count` |
+| `repair` | `--folder DIR` | `--language L` | `fixed_count` |
 
 ## Tests
 

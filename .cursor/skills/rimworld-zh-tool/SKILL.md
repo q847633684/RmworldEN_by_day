@@ -32,7 +32,20 @@ description: >-
 | `cleanup-keys` | `--root DIR` | `--language LANG` | `deleted_entries`, `modified_files` |
 | `resolve-definjected` | `--root DIR` | — | `dirs`, `migrated_keys`, `updated_files`, `deleted_agg` |
 | `scan-untranslated` | `--root DIR` `--out-dir DIR` | `--chunk-size 250` `--force` `--include-root` `--no-hints` `--language L` | `untranslated_total`, `todo_files[]`, `hint_files[]`, `parse_errors[]` |
-| `apply-tsv` | `--work-dir DIR` `--root DIR` | `--apply` (omit = dry-run) `--strict` (block write on lint errors) | `mode`, `strict`, `stats{changed,identity,already_applied,kept_existing,no_translation,mismatch,files_changed}`, `unknown_idx_count`, `parse_failures[]`, `mismatch_count`, `mismatches[]`, `lint_error_count`, `lint_errors[]`, `backup_dir` |
+| `apply-tsv` | `--work-dir DIR` `--root DIR` | `--apply` (omit = dry-run) `--strict` (block write on lint errors) `--report PATH` (Markdown change report) | `mode`, `strict`, `stats{changed,identity,already_applied,kept_existing,no_translation,mismatch,files_changed}`, `written_files`, `blocked_reason`, `change_count`, `report`, `unknown_idx_count`, `parse_failures[]`, `mismatch_count`, `mismatches[]`, `lint_error_count`, `lint_errors[]`, `backup_dir` |
+| `restore` | `--work-dir DIR` `--root DIR` | `--backup-dir DIR` (default: latest) `--apply` (omit = preview) | `backup_dir`, `file_count`, `restored`, `files[]` |
+| `doctor` | — | — | `ok`, `fail_count`, `warn_count`, `checks[{name,status,detail}]` |
+| `translate` | `--csv FILE` | `--out FILE` `--engine auto\|java\|python` | `ok`, `output`, `error` (needs Java jar or API config) |
+| `restore-placeholders` | `--csv FILE` | — | `ok`, `restored_count`, `error` (CSV needs key/text/translated columns) |
+| `repair` | `--folder DIR` | `--language LANG` (default `ChineseSimplified`) | `fixed_count` (uses Google re-translation via deep-translator) |
+| `glossary audit` | — | `--work-dir DIR` | `ok`, `custom_count`, `custom_vs_base_count`, `self_forbidden_count`, `work_violation_count`, `work_violations[{reason: TERM_NOT_USED \| FORBIDDEN_TERM_USED,...}]` |
+
+## Specialized Sub-skills (read these for their workflows)
+
+- `rimworld-translate-chunk`: translate one `todo_NN.tsv` → `zh_NN.tsv`, dry-run, lint, apply.
+- `rimworld-glossary-curation`: add/correct terms, batch import, conflict and consistency audit.
+- `rimworld-pack-verify`: acceptance checklist after any write (doctor, check, audit, tests, backups).
+- Rule `rimworld-xml.mdc`: applies automatically when editing `Languages/**/*.xml`.
 
 ## Glossary (Terminology) — SQLite-cached (`.cache/glossary.db`)
 
@@ -42,6 +55,7 @@ description: >-
 | Add or correct (same EN overwrites) | `python cli.py glossary set --en "<EN>" --zh "<ZH>" [--context C] [--note N] --json` |
 | Delete | `python cli.py glossary delete --en "<EN>" --json` |
 | Batch import TSV (`english<TAB>chinese[<TAB>context[<TAB>note]]`) | `python cli.py glossary import --tsv <file> --json` |
+| Consistency audit (custom vs base; `--work-dir` also checks translations) | `python cli.py glossary audit [--work-dir <work>] --json` |
 
 Rules:
 - Custom table `user_config/config/custom_glossary.yaml` has highest priority. Base dicts (`official_game_terms`, `general_dictionary`, `adult_dictionary`, `artist_dictionary`) contain wrong/context-free entries; never trust them blindly.
