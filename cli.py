@@ -450,6 +450,65 @@ def cmd_apply_tsv(args: argparse.Namespace) -> int:
     return _emit(args, payload, lines)
 
 
+def cmd_glossary(args: argparse.Namespace) -> int:
+    """术语表：search / set / delete / import（自定义表优先，基础词典只读）。"""
+    from glossary import custom
+
+    action = args.action
+    if action == "search":
+        results = _call(
+            args,
+            custom.search,
+            args.query,
+            exact=args.exact,
+            limit=args.limit,
+            include_base=not args.no_base,
+        )
+        payload = {"ok": True, "command": "glossary", "action": "search", "count": len(results), "results": results}
+        lines = [f"{r['source']}: {r['english']} -> {r['chinese']}" for r in results] or ["无匹配"]
+        return _emit(args, payload, lines)
+
+    if action == "set":
+        base_hits = _call(args, custom.base_translations_for, args.en)
+        result = _call(
+            args,
+            custom.upsert,
+            args.en,
+            args.zh,
+            context=args.context,
+            note=args.note,
+        )
+        payload = {
+            "ok": True,
+            "command": "glossary",
+            "action": "set",
+            "result": result["action"],
+            "entry": result["entry"],
+            "overrides_base": base_hits,
+        }
+        lines = [f"{result['action']}: {args.en} -> {args.zh}"]
+        if base_hits:
+            lines.append("覆盖基础词典: " + "; ".join(f"{h['source']}={h['chinese']}" for h in base_hits))
+        return _emit(args, payload, lines)
+
+    if action == "delete":
+        removed = _call(args, custom.delete, args.en)
+        payload = {"ok": removed, "command": "glossary", "action": "delete", "english": args.en, "removed": removed}
+        if not removed:
+            payload["error"] = "自定义表中没有该英文术语"
+        return _emit(args, payload, ["已删除" if removed else "未找到"])
+
+    if action == "import":
+        err = None if Path(args.tsv).is_file() else f"TSV 文件不存在: {args.tsv}"
+        if err:
+            return _fail(args, err, "glossary")
+        stats = _call(args, custom.import_tsv, Path(args.tsv))
+        payload = {"ok": True, "command": "glossary", "action": "import", **stats}
+        return _emit(args, payload, [f"导入完成：新增 {stats['added']}，更新 {stats['updated']}，跳过 {stats['skipped']}"])
+
+    return _fail(args, f"未知操作: {action}", "glossary")
+
+
 # ---------------------------------------------------------------------------
 # 参数解析
 # ---------------------------------------------------------------------------
@@ -547,6 +606,35 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--root", required=True, help="汉化包根目录（与 scan 时一致）")
     p.add_argument("--apply", action="store_true", help="真正写入 XML；不加则只预检")
     p.set_defaults(func=cmd_apply_tsv)
+
+    p = sub.add_parser("glossary", help="术语表：查询 / 新增修正 / 删除 / 批量导入（自定义表优先）")
+    gsub = p.add_subparsers(dest="action", required=True, metavar="ACTION")
+
+    g = gsub.add_parser("search", help="查询术语（英文或中文子串，--exact 仅精确英文）")
+    add_common(g)
+    g.add_argument("--query", required=True)
+    g.add_argument("--exact", action="store_true", help="只按英文精确匹配（忽略大小写）")
+    g.add_argument("--limit", type=int, default=50)
+    g.add_argument("--no-base", action="store_true", help="只查自定义表，不查基础词典")
+    g.set_defaults(func=cmd_glossary)
+
+    g = gsub.add_parser("set", help="新增或修正一条术语（同英文则覆盖）")
+    add_common(g)
+    g.add_argument("--en", required=True, help="英文原文")
+    g.add_argument("--zh", required=True, help="中文译法")
+    g.add_argument("--context", default="", help="语境说明，如 body parts")
+    g.add_argument("--note", default="", help="备注")
+    g.set_defaults(func=cmd_glossary)
+
+    g = gsub.add_parser("delete", help="从自定义表删除一条术语")
+    add_common(g)
+    g.add_argument("--en", required=True)
+    g.set_defaults(func=cmd_glossary)
+
+    g = gsub.add_parser("import", help="批量导入 TSV（english<TAB>chinese[<TAB>context[<TAB>note]]）")
+    add_common(g)
+    g.add_argument("--tsv", required=True)
+    g.set_defaults(func=cmd_glossary)
 
     return parser
 

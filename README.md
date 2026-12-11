@@ -25,6 +25,10 @@ Non-interactive CLI for RimWorld localization tasks. All commands live in `cli.p
 | `resolve-definjected` | `--root DIR` | — | `dirs`, `migrated_keys`, `updated_files`, `deleted_agg` |
 | `scan-untranslated` | `--root DIR`, `--out-dir DIR` | `--chunk-size`, `--force`, `--include-root`, `--language L` | `untranslated_total`, `todo_files` |
 | `apply-tsv` | `--work-dir DIR`, `--root DIR` | `--apply` (default dry-run) | `stats`, `mismatches`, `backup_dir` |
+| `glossary search` | `--query Q` | `--exact`, `--limit N`, `--no-base` | `results[{source,english,chinese}]` |
+| `glossary set` | `--en E`, `--zh Z` | `--context`, `--note` | `result` (added/updated), `overrides_base` |
+| `glossary delete` | `--en E` | — | `removed` |
+| `glossary import` | `--tsv FILE` | — | `added`, `updated`, `skipped` |
 
 ## Non-Interactive Python Cores (for custom scripts)
 
