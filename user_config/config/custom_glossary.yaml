@@ -1,3 +1,293 @@
 custom_terms:
   description: 用户与 AI 确认过的术语，优先级最高，覆盖基础词典
-  entries: []
+  entries:
+  - english: colonist
+    chinese: 殖民者
+    context: RimWorld 殖民者（用户确认的统一译法）
+    priority: high
+    note: ''
+  - english: shuttle
+    chinese: 穿梭机
+    context: 太空运输载具（用户确认：替代航天飞机/班车）
+    priority: high
+    note: ''
+  - english: chemfuel
+    chinese: 化合燃料
+    context: 燃料（用户确认：替代化学燃料）
+    priority: high
+    note: ''
+  - english: techfriar
+    chinese: 科技修士
+    context: Empire 任务/称号（终审清单）
+    priority: high
+    note: ''
+  - english: venomite
+    chinese: 毒液螨
+    context: VFEI2 巨型虫族生物（终审清单）
+    priority: high
+    note: ''
+  - english: baron
+    chinese: 男爵
+    context: 贵族头衔（RulePack 清单）
+    priority: high
+    note: ''
+  - english: pawn
+    chinese: 角色
+    context: RimWorld/RJW 通用
+    priority: high
+    note: 不要译作棋子或典当
+  - english: pawns
+    chinese: 角色
+    context: RimWorld/RJW 通用
+    priority: high
+    note: 不要译作棋子或典当
+  - english: quirk
+    chinese: 怪癖
+    context: RJW Quirks
+    priority: high
+    note: RJW 独立特性系统
+  - english: quirks
+    chinese: 怪癖
+    context: RJW Quirks
+    priority: high
+    note: RJW 独立特性系统
+  - english: Red Wings
+    chinese: 经血癖
+    context: RJW Menstruation
+    priority: high
+    note: QuirkDef
+  - english: humpshroom
+    chinese: 驼峰菇
+    context: RJW / RJW Parasite
+    priority: high
+    note: RimJobWorld 专属蘑菇
+  - english: sexuality card
+    chinese: 性取向卡片
+    context: RJW UI
+    priority: high
+    note: ''
+  - english: comfort pawn
+    chinese: 泄欲囚犯
+    context: RJW
+    priority: high
+    note: ''
+  - english: nymphomaniac
+    chinese: 性爱成瘾
+    context: RJW 特性/怪癖
+    priority: high
+    note: ''
+  - english: zoophile
+    chinese: 恋兽癖
+    context: RJW 特性/怪癖
+    priority: high
+    note: ''
+  - english: zoophilia
+    chinese: 恋兽癖
+    context: RJW 设置
+    priority: high
+    note: ''
+  - english: necrophiliac
+    chinese: 恋尸癖
+    context: RJW 特性/怪癖
+    priority: high
+    note: ''
+  - english: necrophilia
+    chinese: 恋尸癖
+    context: RJW 设置
+    priority: high
+    note: ''
+  - english: mechanophilia
+    chinese: 恋机癖
+    context: RJW 设置
+    priority: high
+    note: ''
+  - english: rapist
+    chinese: 强奸犯
+    context: RJW 特性/怪癖
+    priority: high
+    note: ''
+  - english: cumflation
+    chinese: 精液灌注
+    context: RJW Menstruation Fluids
+    priority: high
+    note: ''
+  - english: ovipositor
+    chinese: 产卵器
+    context: RJW / Gonadz
+    priority: high
+    note: ''
+  - english: elastration
+    chinese: 橡皮筋去势
+    context: RJW Gonadz
+    priority: high
+    note: ''
+  - english: onahole
+    chinese: 飞机杯
+    context: RJW Onahole
+    priority: high
+    note: ''
+  - english: scissoring
+    chinese: 剪刀腿
+    context: RJW / UAP
+    priority: high
+    note: 女同体位
+  - english: BEV
+    chinese: 俯视
+    context: UAP 动画视角
+    priority: high
+    note: Bird Eye View
+  - english: Brothel Colony
+    chinese: 妓院殖民地
+    context: RJWPE
+    priority: high
+    note: ''
+  - english: archites
+    chinese: 古菌体
+    context: RimWorld Biotech
+    priority: high
+    note: Biotech 基因机制
+  - english: precept
+    chinese: 戒律
+    context: RimWorld Ideology
+    priority: high
+    note: ''
+  - english: ideology
+    chinese: 意识形态
+    context: RimWorld Ideology
+    priority: high
+    note: ''
+  - english: bestiality
+    chinese: 兽交
+    context: RJW
+    priority: high
+    note: ''
+  - english: futa
+    chinese: 扶她
+    context: RJW
+    priority: high
+    note: ''
+  - english: trap
+    chinese: 伪娘
+    context: RJW 角色类型
+    priority: high
+    note: 仅限角色语境，非陷阱
+  - english: nymph
+    chinese: 流莺
+    context: RJW 事件/角色
+    priority: high
+    note: ''
+  - english: love enhancer
+    chinese: 爱欲增强器
+    context: RimWorld Royalty / RJW
+    priority: high
+    note: ''
+  - english: feeling broken
+    chinese: 精神崩坏
+    context: RJW Hediff
+    priority: high
+    note: ''
+  - english: sex need
+    chinese: 性需求
+    context: RJW
+    priority: high
+    note: ''
+  - english: hookup
+    chinese: 约炮
+    context: RJW
+    priority: high
+    note: ''
+  - english: bondage gear
+    chinese: 束缚装备
+    context: RJW
+    priority: high
+    note: ''
+  - english: archotech
+    chinese: 远古科技
+    context: RimWorld 通用
+    priority: high
+    note: 不要译作超技术或拱形技术
+  - english: bionic
+    chinese: 仿生
+    context: RimWorld 通用
+    priority: high
+    note: ''
+  - english: hydraulic
+    chinese: 液压
+    context: RJW 器官
+    priority: high
+    note: ''
+  - english: gonads
+    chinese: 性腺
+    context: RJW Gonadz
+    priority: high
+    note: ''
+  - english: womb
+    chinese: 子宫
+    context: RJW Gonadz / Menstruation
+    priority: high
+    note: ''
+  - english: ovaries
+    chinese: 卵巢
+    context: RJW Gonadz
+    priority: high
+    note: ''
+  - english: testicles
+    chinese: 睾丸
+    context: RJW Gonadz
+    priority: high
+    note: ''
+  - english: brood bug
+    chinese: 育虫
+    context: RJW Parasite
+    priority: high
+    note: ''
+  - english: hive queen
+    chinese: 蜂后
+    context: RJW Parasite
+    priority: high
+    note: ''
+  - english: worm cult
+    chinese: 蠕虫教派
+    context: RJW Parasite
+    priority: high
+    note: ''
+  - english: masochist
+    chinese: 受虐狂
+    context: RimWorld / RJW
+    priority: high
+    note: ''
+  - english: voyeur
+    chinese: 偷窥狂
+    context: Privacy Please / RJW
+    priority: high
+    note: ''
+  - english: cuckold
+    chinese: 绿帽癖
+    context: Privacy Please / RJW
+    priority: high
+    note: ''
+  - english: breastjob
+    chinese: 乳交
+    context: RJW 互动
+    priority: high
+    note: ''
+  - english: handjob
+    chinese: 手交
+    context: RJW 互动
+    priority: high
+    note: ''
+  - english: footjob
+    chinese: 足交
+    context: RJW 互动
+    priority: high
+    note: ''
+  - english: fisting
+    chinese: 拳交
+    context: RJW 互动
+    priority: high
+    note: ''
+  - english: double penetration
+    chinese: 双重插入
+    context: RJW 互动
+    priority: high
+    note: ''
