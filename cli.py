@@ -1,0 +1,574 @@
+"""
+Day Translation 非交互命令行入口（供脚本 / AI Agent 调用）
+
+所有参数通过命令行提供，不会调用 input()，不进入交互菜单。
+
+用法示例：
+  python cli.py aggregate --root "D:/pack" --versions 1.7 --check --json
+  python cli.py import-csv --root "D:/pack" --csv "D:/pack/total_translations.csv" --json
+  python cli.py extract-batch --workshop "C:/.../workshop/content/294100" --version 1.7 --output "D:/out" --workers 4 --json
+  python cli.py extract --mod-dir "D:/mods/SomeMod" --output "D:/out/SomeMod" --version 1.7 --json
+
+输出：
+  - 默认：人类可读文本输出到 stdout。
+  - --json：仅把结构化结果 JSON 输出到 stdout，其余日志输出到 stderr。
+
+退出码：
+  0 成功；1 业务失败（含校验失败）；2 参数错误；130 用户中断
+"""
+
+import argparse
+import builtins
+import contextlib
+import json
+import sys
+import traceback
+from pathlib import Path
+from typing import Any, Callable, Dict, List, Optional
+
+PROJECT_ROOT = Path(__file__).resolve().parent
+
+
+class NonInteractiveError(RuntimeError):
+    """命令行模式下尝试进行交互输入时抛出。"""
+
+
+def _setup_noninteractive() -> None:
+    """
+    禁止任何交互输入。utils.interaction.safe_input 最终也走 input()，
+    因此替换 builtins.input 即可让误入的交互分支直接报错，而不是阻塞或静默采用默认值。
+    """
+
+    def _refuse_input(prompt: str = "") -> str:
+        raise NonInteractiveError(
+            f"命令行模式不支持交互输入（提示: {str(prompt).strip()!r}），请通过命令行参数提供"
+        )
+
+    builtins.input = _refuse_input
+
+
+def _force_utf8() -> None:
+    """Windows 控制台默认 GBK，中文与 emoji 可能导致 UnicodeEncodeError。"""
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8")
+        except (AttributeError, ValueError):
+            pass
+
+
+_RESULT_STREAM = sys.stdout  # main() 中会在业务执行期间把 sys.stdout 转到 stderr，结果仍写到此处
+
+
+def _call(args: argparse.Namespace, fn: Callable[..., Any], *fn_args: Any, **fn_kwargs: Any) -> Any:
+    """执行业务函数（stdout 重定向由 main() 统一处理）。"""
+    return fn(*fn_args, **fn_kwargs)
+
+
+def _write_json(payload: Dict[str, Any]) -> None:
+    _RESULT_STREAM.write(json.dumps(payload, ensure_ascii=False, indent=2) + "\n")
+    _RESULT_STREAM.flush()
+
+
+def _emit(args: argparse.Namespace, payload: Dict[str, Any], lines: Optional[List[str]] = None) -> int:
+    """输出结果并返回退出码。"""
+    ok = bool(payload.get("ok"))
+    if args.json:
+        _write_json(payload)
+    else:
+        for line in lines or []:
+            print(line)
+    return 0 if ok else 1
+
+
+def _fail(args: argparse.Namespace, message: str, command: str) -> int:
+    payload = {"ok": False, "command": command, "error": message}
+    if args.json:
+        _write_json(payload)
+    else:
+        print(f"[错误] {message}", file=sys.stderr)
+    return 1
+
+
+def _require_dir(path_str: str, label: str) -> Optional[str]:
+    if not Path(path_str).is_dir():
+        return f"{label}不存在或不是目录: {path_str}"
+    return None
+
+
+# ---------------------------------------------------------------------------
+# 子命令
+# ---------------------------------------------------------------------------
+
+
+def cmd_aggregate(args: argparse.Namespace) -> int:
+    """汇总各模组的中文 Keyed / DefInjected 到根目录 Languages/<中文>/。"""
+    from batch.checks import check_chinese_translations
+    from batch.handler import aggregate_chinese_translations_to_root
+
+    err = _require_dir(args.root, "汇总根目录")
+    if err:
+        return _fail(args, err, "aggregate")
+
+    # 与交互菜单语义一致：
+    # 未指定 --versions：扫描根目录 + 全部版本目录
+    # 指定 --versions：只汇总这些版本；根目录仅在 --include-root 时加入
+    if args.versions:
+        versions: Optional[List[str]] = list(args.versions)
+        include_root = args.include_root
+    else:
+        versions = None
+        include_root = True
+
+    keyed_count, def_count = _call(
+        args,
+        aggregate_chinese_translations_to_root,
+        args.root,
+        versions=versions,
+        language=args.language,
+        include_root=include_root,
+        delete_existing=args.delete_existing,
+    )
+
+    payload: Dict[str, Any] = {
+        "ok": True,
+        "command": "aggregate",
+        "root": args.root,
+        "keyed_files": keyed_count,
+        "definjected_files": def_count,
+    }
+    lines = [f"汇总完成：Keyed {keyed_count} 个文件，DefInjected {def_count} 个文件"]
+
+    if args.check:
+        report = check_chinese_translations(args.root, language=args.language)
+        payload["check"] = report
+        payload["ok"] = report["ok"]
+        lines.append(f"校验：检查 {report['xml_files']} 个 XML，解析错误 {len(report['parse_errors'])} 个")
+        for item in report["parse_errors"]:
+            lines.append(f"  · 解析失败: {item['file']}: {item['error']}")
+        lines.append(
+            f"重复键：译文相同 {report['duplicate_keys_same_value']} 个，"
+            f"译文不同 {report['duplicate_keys_different_value_count']} 个（仅警告，不影响 ok）"
+        )
+
+    return _emit(args, payload, lines)
+
+
+def cmd_import_csv(args: argparse.Namespace) -> int:
+    """从总 CSV 按 mod 列分片导入到各模组目录。"""
+    from batch.handler import batch_import_from_csv
+
+    err = _require_dir(args.root, "批量导出根目录") or (
+        None if Path(args.csv).is_file() else f"CSV 文件不存在: {args.csv}"
+    )
+    if err:
+        return _fail(args, err, "import-csv")
+
+    success, total, failed = _call(
+        args,
+        batch_import_from_csv,
+        Path(args.root),
+        args.csv,
+        language=args.language,
+    )
+    if total == 0:
+        return _fail(args, "总 CSV 中无有效 mod 列或数据", "import-csv")
+
+    payload = {
+        "ok": not failed,
+        "command": "import-csv",
+        "success": success,
+        "total": total,
+        "failed": list(failed),
+    }
+    lines = [f"批量导入完成：成功 {success}，失败 {len(failed)}（共 {total} 个模组）"]
+    lines += [f"  · {item}" for item in failed]
+    return _emit(args, payload, lines)
+
+
+def cmd_extract_batch(args: argparse.Namespace) -> int:
+    """批量提取 Workshop 中名字以 Vanilla 开头的模组。"""
+    from extract.batch_extract import run_batch_vanilla_extract, scan_vanilla_mods
+
+    err = _require_dir(args.workshop, "Workshop 目录")
+    if err:
+        return _fail(args, err, "extract-batch")
+
+    mods = scan_vanilla_mods(args.workshop)
+    if not mods:
+        return _fail(args, "未找到名字以 Vanilla 开头的模组", "extract-batch")
+
+    result = _call(
+        args,
+        run_batch_vanilla_extract,
+        mods,
+        args.version,
+        Path(args.output),
+        args.workers,
+    )
+    payload = {
+        "ok": result.output_dir is not None and not result.failed,
+        "command": "extract-batch",
+        "found": len(mods),
+        "success": result.success_count,
+        "failed": [
+            {"mod": mod_name, "mod_dir": mod_dir, "reason": reason}
+            for mod_name, mod_dir, reason in result.failed
+        ],
+        "output_dir": result.output_dir,
+    }
+    lines = [f"批量提取完成：找到 {len(mods)}，成功 {result.success_count}，失败 {len(result.failed)}"]
+    if result.output_dir:
+        lines.append(f"输出目录: {result.output_dir}")
+    lines += [f"  · {m['mod']}: {m['reason']}" for m in payload["failed"]]
+    return _emit(args, payload, lines)
+
+
+def cmd_extract(args: argparse.Namespace) -> int:
+    """单个模组提取（使用批量模式的默认选项，不交互）。"""
+    from extract.workflow.handler import handle_extract
+
+    err = _require_dir(args.mod_dir, "模组目录")
+    if err:
+        return _fail(args, err, "extract")
+
+    Path(args.output).mkdir(parents=True, exist_ok=True)
+    ret = _call(
+        args,
+        handle_extract,
+        batch_mod_dir=args.mod_dir,
+        batch_output_dir=args.output,
+        batch_version=args.version,
+    )
+    ok = ret is not None
+    payload = {
+        "ok": ok,
+        "command": "extract",
+        "mod_dir": args.mod_dir,
+        "output_dir": args.output,
+        "csv_path": (ret[0] or None) if ok else None,
+    }
+    if not ok:
+        payload["error"] = "提取失败（无可提取内容或配置错误），详见日志文件"
+    lines = [("提取完成" if ok else "提取失败，详见日志")]
+    if ok and payload["csv_path"]:
+        lines.append(f"CSV: {payload['csv_path']}")
+    return _emit(args, payload, lines)
+
+
+def cmd_check(args: argparse.Namespace) -> int:
+    """校验根目录 Languages/<语言> 下的 XML 可解析性与重复 Keyed 键。"""
+    from batch.checks import check_chinese_translations
+
+    err = _require_dir(args.root, "根目录")
+    if err:
+        return _fail(args, err, "check")
+
+    report = _call(args, check_chinese_translations, args.root, language=args.language)
+    payload: Dict[str, Any] = {
+        "ok": report["ok"],
+        "command": "check",
+        "root": args.root,
+        **report,
+    }
+    lines = [
+        f"校验：检查 {report['xml_files']} 个 XML，解析错误 {len(report['parse_errors'])} 个",
+        f"重复键：译文相同 {report['duplicate_keys_same_value']} 个，"
+        f"译文不同 {report['duplicate_keys_different_value_count']} 个",
+    ]
+    for item in report["parse_errors"]:
+        lines.append(f"  · 解析失败: {item['file']}: {item['error']}")
+    return _emit(args, payload, lines)
+
+
+def cmd_import_template(args: argparse.Namespace) -> int:
+    """导入单个模组的 CSV 到其翻译模板目录。"""
+    from import_template.importers import import_translations
+    from user_config import UserConfigManager
+
+    csv_file = Path(args.csv)
+    if not csv_file.is_file():
+        return _fail(args, f"CSV 文件不存在: {args.csv}", "import-template")
+
+    language = args.language or UserConfigManager.get_instance().language_config.get_default_cn_language()
+    mod_dir = args.mod_dir
+    if not mod_dir:
+        csv_parent = csv_file.resolve().parent
+        if csv_parent.name == language and csv_parent.parent.name in ("Languages", "Language"):
+            mod_dir = str(csv_parent.parent.parent)
+        else:
+            mod_dir = str(csv_parent)
+
+    err = _require_dir(mod_dir, "模组目录")
+    if err:
+        return _fail(args, err, "import-template")
+
+    ok = _call(
+        args,
+        import_translations,
+        csv_path=str(csv_file),
+        mod_dir=mod_dir,
+        merge=not args.no_merge,
+        auto_create_templates=True,
+        language=language,
+    )
+    payload: Dict[str, Any] = {
+        "ok": bool(ok),
+        "command": "import-template",
+        "csv": str(csv_file),
+        "mod_dir": mod_dir,
+        "language": language,
+    }
+    if not ok:
+        payload["error"] = "导入失败（模板目录不存在或 CSV 无有效数据），详见日志"
+    return _emit(args, payload, ["导入完成" if ok else "导入失败"])
+
+
+def cmd_migrate(args: argparse.Namespace) -> int:
+    """迁移旧翻译到新模板目录。"""
+    from import_template.importers import migrate_translations_to_new
+    from user_config import UserConfigManager
+
+    for d in args.old_dirs:
+        err = _require_dir(d, "旧翻译目录")
+        if err:
+            return _fail(args, err, "migrate")
+    err = _require_dir(args.new_dir, "新翻译目录")
+    if err:
+        return _fail(args, err, "migrate")
+
+    language = args.language or UserConfigManager.get_instance().language_config.get_default_cn_language()
+    updated = _call(
+        args,
+        migrate_translations_to_new,
+        old_base_dirs=[str(Path(d).resolve()) for d in args.old_dirs],
+        new_base_dir=str(Path(args.new_dir).resolve()),
+        language=language,
+        only_fill_empty=args.only_fill_empty,
+        use_scope_mapping=not args.flat,
+    )
+    payload = {
+        "ok": True,
+        "command": "migrate",
+        "old_dirs": args.old_dirs,
+        "new_dir": args.new_dir,
+        "updated_files": updated,
+    }
+    return _emit(args, payload, [f"迁移完成，共更新 {updated} 个文件"])
+
+
+def cmd_cleanup_keys(args: argparse.Namespace) -> int:
+    """清理过时/重复 key 标记条目。"""
+    from extract.cleanup_outdated_keys import cleanup_mod_outdated_keys
+
+    err = _require_dir(args.root, "目标目录")
+    if err:
+        return _fail(args, err, "cleanup-keys")
+
+    deleted, files = _call(args, cleanup_mod_outdated_keys, args.root, language=args.language)
+    payload = {
+        "ok": True,
+        "command": "cleanup-keys",
+        "root": args.root,
+        "deleted_entries": deleted,
+        "modified_files": files,
+    }
+    return _emit(args, payload, [f"清理完成：删除 {deleted} 条，涉及 {files} 个文件"])
+
+
+def cmd_resolve_definjected(args: argparse.Namespace) -> int:
+    """合并旧聚合 DefType.xml 到新 basename 文件并删除旧聚合文件。"""
+    from extract.sync_to_zh_pack import resolve_aggregated_definjected_tree
+
+    err = _require_dir(args.root, "扫描目录")
+    if err:
+        return _fail(args, err, "resolve-definjected")
+
+    stats = _call(args, resolve_aggregated_definjected_tree, Path(args.root))
+    payload = {
+        "ok": True,
+        "command": "resolve-definjected",
+        "root": args.root,
+        **stats,
+    }
+    lines = [
+        f"完成：处理 {stats['dirs']} 个目录，迁入 {stats['migrated_keys']} 个 key，"
+        f"更新 {stats['updated_files']} 个文件，删除 {stats['deleted_agg']} 个旧聚合文件"
+    ]
+    return _emit(args, payload, lines)
+
+
+def cmd_scan_untranslated(args: argparse.Namespace) -> int:
+    """扫描汉化包中仍为英文原文的条目，生成 all.json 与 todo_NN.tsv。"""
+    from batch.untranslated import scan_untranslated
+
+    err = _require_dir(args.root, "汉化包根目录")
+    if err:
+        return _fail(args, err, "scan-untranslated")
+
+    try:
+        summary = _call(
+            args,
+            scan_untranslated,
+            args.root,
+            args.out_dir,
+            language=args.language,
+            chunk_size=args.chunk_size,
+            force=args.force,
+            include_root=args.include_root,
+        )
+    except FileExistsError as e:
+        return _fail(args, str(e), "scan-untranslated")
+
+    payload = {"ok": True, "command": "scan-untranslated", "root": args.root, **summary}
+    lines = [
+        f"扫描完成：未翻译 {summary['untranslated_total']} 条，{len(summary['todo_files'])} 个分片",
+        f"工作目录: {summary['work_dir']}",
+    ]
+    return _emit(args, payload, lines)
+
+
+def cmd_apply_tsv(args: argparse.Namespace) -> int:
+    """把 zh_*.tsv 回写到汉化包 XML（默认 dry-run，加 --apply 才写入）。"""
+    from batch.untranslated import apply_translations
+
+    err = _require_dir(args.work_dir, "工作目录") or _require_dir(args.root, "汉化包根目录")
+    if err:
+        return _fail(args, err, "apply-tsv")
+    if not (Path(args.work_dir) / "all.json").is_file():
+        return _fail(args, f"工作目录缺少 all.json: {args.work_dir}", "apply-tsv")
+
+    result = _call(args, apply_translations, args.work_dir, args.root, apply=args.apply)
+    payload = {"command": "apply-tsv", "root": args.root, "work_dir": args.work_dir, **result}
+    s = result["stats"]
+    lines = [
+        f"{'写入' if args.apply else '预检(dry-run)'}：更新 {s['changed']} 条，涉及 {s['files_changed']} 个文件",
+        f"跳过：原文相同 {s['identity']}，已是该译文 {s['already_applied']}，"
+        f"保留已有中文 {s['kept_existing']}，无译文 {s['no_translation']}；不匹配 {result['mismatch_count']}",
+    ]
+    if result["backup_dir"]:
+        lines.append(f"备份: {result['backup_dir']}")
+    return _emit(args, payload, lines)
+
+
+# ---------------------------------------------------------------------------
+# 参数解析
+# ---------------------------------------------------------------------------
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="cli.py",
+        description="Day Translation 非交互命令行（所有参数必须显式提供）",
+    )
+    sub = parser.add_subparsers(dest="command", required=True, metavar="COMMAND")
+
+    def add_common(p: argparse.ArgumentParser) -> None:
+        p.add_argument("--json", action="store_true", help="结果以 JSON 输出到 stdout")
+
+    p = sub.add_parser("aggregate", help="汇总中文翻译到根目录（同名文件加序号，不覆盖）")
+    add_common(p)
+    p.add_argument("--root", required=True, help="批量导出根目录（含各模组子目录）")
+    p.add_argument("--versions", nargs="+", metavar="VER", help="只汇总这些版本目录，如 1.7 1.6；省略则汇总全部")
+    p.add_argument("--include-root", action="store_true", help="指定 --versions 时，是否同时汇总根目录")
+    p.add_argument("--language", default=None, help="语言目录名，默认取配置中的中文语言")
+    p.add_argument("--delete-existing", action="store_true", help="汇总前清空根目录现有 Keyed/DefInjected")
+    p.add_argument("--check", action="store_true", help="汇总后校验 XML 可解析性与重复键")
+    p.set_defaults(func=cmd_aggregate)
+
+    p = sub.add_parser("import-csv", help="从总 CSV 按 mod 列分片导入各模组目录")
+    add_common(p)
+    p.add_argument("--root", required=True, help="批量导出根目录（各模组所在父目录）")
+    p.add_argument("--csv", required=True, help="总 CSV 路径（含 mod 列）")
+    p.add_argument("--language", default=None, help="语言目录名，默认取配置中的中文语言")
+    p.set_defaults(func=cmd_import_csv)
+
+    p = sub.add_parser("extract-batch", help="批量提取 Workshop 中 Vanilla 前缀模组")
+    add_common(p)
+    p.add_argument("--workshop", required=True, help="Workshop 内容目录，如 .../steamapps/workshop/content/294100")
+    p.add_argument("--version", required=True, help="游戏版本目录，如 1.7")
+    p.add_argument("--output", required=True, help="输出根目录，每个模组导出到 其下/模组名/")
+    p.add_argument("--workers", type=int, default=4, help="并行进程数 1-8，默认 4（1 为顺序执行）")
+    p.set_defaults(func=cmd_extract_batch)
+
+    p = sub.add_parser("extract", help="提取单个模组（批量模式默认选项）")
+    add_common(p)
+    p.add_argument("--mod-dir", required=True, help="模组根目录")
+    p.add_argument("--output", required=True, help="输出目录")
+    p.add_argument("--version", default=None, help="版本目录，如 1.7；模组含 LoadFolders.xml 时用于选择版本")
+    p.set_defaults(func=cmd_extract)
+
+    p = sub.add_parser("check", help="校验根目录 Languages/<语言> 的 XML 可解析性与重复 Keyed 键")
+    add_common(p)
+    p.add_argument("--root", required=True, help="汉化包根目录（含 Languages/<语言>）")
+    p.add_argument("--language", default=None, help="语言目录名，默认取配置中的中文语言")
+    p.set_defaults(func=cmd_check)
+
+    p = sub.add_parser("import-template", help="导入单个模组 CSV 到其翻译模板目录")
+    add_common(p)
+    p.add_argument("--csv", required=True, help="翻译 CSV 路径")
+    p.add_argument("--mod-dir", default=None, help="目标模组目录；省略时从 CSV 路径自动推导")
+    p.add_argument("--language", default=None, help="语言目录名，默认取配置中的中文语言")
+    p.add_argument("--no-merge", action="store_true", help="不合并现有翻译，直接覆盖")
+    p.set_defaults(func=cmd_import_template)
+
+    p = sub.add_parser("migrate", help="迁移旧翻译到新模板目录")
+    add_common(p)
+    p.add_argument("--old-dirs", nargs="+", required=True, metavar="DIR", help="一个或多个旧翻译根目录（后者覆盖前者）")
+    p.add_argument("--new-dir", required=True, help="新翻译根目录")
+    p.add_argument("--language", default=None, help="语言目录名，默认取配置中的中文语言")
+    p.add_argument("--only-fill-empty", action="store_true", help="仅填充空项，不覆盖已有内容")
+    p.add_argument("--flat", action="store_true", help="扁平模式（不按路径映射，仅按 key 匹配）")
+    p.set_defaults(func=cmd_migrate)
+
+    p = sub.add_parser("cleanup-keys", help="删除带「过时key/重复key，需删除」注释的条目")
+    add_common(p)
+    p.add_argument("--root", required=True, help="模组目录或汉化包目录（递归扫描 Languages）")
+    p.add_argument("--language", default=None, help="语言目录名，默认取配置中的中文语言")
+    p.set_defaults(func=cmd_cleanup_keys)
+
+    p = sub.add_parser("resolve-definjected", help="合并旧 DefType.xml 聚合文件到新 basename 并删除旧文件")
+    add_common(p)
+    p.add_argument("--root", required=True, help="汉化包根、版本槽或单个模组目录")
+    p.set_defaults(func=cmd_resolve_definjected)
+
+    p = sub.add_parser("scan-untranslated", help="扫描仍为英文原文的条目，生成 all.json 与 todo_NN.tsv")
+    add_common(p)
+    p.add_argument("--root", required=True, help="汉化包根目录（如 Vanilla-Expanded-ZH）")
+    p.add_argument("--out-dir", required=True, help="工作目录（须为新目录，已有 all.json 时需 --force）")
+    p.add_argument("--chunk-size", type=int, default=250, help="每个 todo 分片的条数，默认 250")
+    p.add_argument("--language", default=None, help="语言目录名，默认取配置中的中文语言")
+    p.add_argument("--force", action="store_true", help="覆盖工作目录中已有的 all.json 与 todo 分片")
+    p.add_argument("--include-root", action="store_true", help="同时扫描根目录 Languages/（汇总副本，默认跳过）")
+    p.set_defaults(func=cmd_scan_untranslated)
+
+    p = sub.add_parser("apply-tsv", help="把 zh_*.tsv 回写到汉化包 XML（默认 dry-run）")
+    add_common(p)
+    p.add_argument("--work-dir", required=True, help="scan-untranslated 的工作目录（含 all.json 与 zh_*.tsv）")
+    p.add_argument("--root", required=True, help="汉化包根目录（与 scan 时一致）")
+    p.add_argument("--apply", action="store_true", help="真正写入 XML；不加则只预检")
+    p.set_defaults(func=cmd_apply_tsv)
+
+    return parser
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    _force_utf8()
+    _setup_noninteractive()
+    args = build_parser().parse_args(argv)
+    # --json 时，业务执行期间（包括模块导入时的日志/提示）的 stdout 全部改走 stderr
+    redirect = contextlib.redirect_stdout(sys.stderr) if args.json else contextlib.nullcontext()
+    try:
+        with redirect:
+            return args.func(args)
+    except NonInteractiveError as e:
+        return _fail(args, str(e), args.command)
+    except KeyboardInterrupt:
+        return 130
+    except Exception as e:  # pylint: disable=broad-except
+        traceback.print_exc(file=sys.stderr)
+        return _fail(args, f"{type(e).__name__}: {e}", args.command)
+
+
+if __name__ == "__main__":
+    # Windows 下 ProcessPoolExecutor 使用 spawn，必须保留此守卫
+    sys.exit(main())

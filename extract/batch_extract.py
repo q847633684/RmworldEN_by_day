@@ -4,7 +4,9 @@
 """
 
 import csv
+import sys
 from concurrent.futures import ProcessPoolExecutor, as_completed
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Dict, List, Optional, Set, Tuple
 
@@ -17,6 +19,11 @@ from utils.rimworld_about import (
     sanitize_mod_name_for_path,
 )
 from utils.ui_style import ui
+
+
+def _worker_init() -> None:
+    """子进程的 stdout 转到 stderr，避免命令行 --json 模式的 stdout 被子进程输出污染。"""
+    sys.stdout = sys.stderr
 
 
 def _batch_extract_one(
@@ -130,6 +137,38 @@ def handle_batch_vanilla_extract() -> Optional[str]:
     else:
         ui.print_info(f"多进程并行，workers={max_workers}")
 
+    result = run_batch_vanilla_extract(vanilla_list, batch_version, output_base_path, max_workers)
+    return result.output_dir
+
+
+@dataclass
+class BatchExtractResult:
+    """批量提取结果。output_dir 仅在至少成功一个模组时非空。"""
+
+    output_dir: Optional[str]
+    success_count: int
+    failed: List[Tuple[str, str, str]]
+
+
+def run_batch_vanilla_extract(
+    vanilla_list: List[Tuple[str, str]],
+    batch_version: str,
+    output_base_path: Path,
+    max_workers: int = 4,
+) -> BatchExtractResult:
+    """
+    非交互核心：对已扫描到的 Vanilla 模组执行批量提取、生成总 LoadFolders.xml 与总 CSV。
+    交互入口 handle_batch_vanilla_extract 与命令行 cli.py 共用此函数。
+
+    Args:
+        vanilla_list: scan_vanilla_mods 的返回值 [(mod_dir, mod_name), ...]
+        batch_version: 游戏版本目录，如 "1.7"
+        output_base_path: 输出根目录，每个模组导出到 其下/模组名/
+        max_workers: 并行进程数，1 为顺序执行，范围 1-8
+    """
+    max_workers = max(1, min(8, int(max_workers)))
+    output_base_path.mkdir(parents=True, exist_ok=True)
+
     success_count = 0
     failed: List[Tuple[str, str, str]] = []
     success_list: List[Tuple[str, str, str]] = []  # (mod_dir, mod_name, safe_name)
@@ -173,7 +212,7 @@ def handle_batch_vanilla_extract() -> Optional[str]:
                 failed.append((mod_name, mod_dir, str(e)))
                 ui.print_warning(f"  失败: {e}")
     else:
-        with ProcessPoolExecutor(max_workers=max_workers) as executor:
+        with ProcessPoolExecutor(max_workers=max_workers, initializer=_worker_init) as executor:
             future_to_task = {
                 executor.submit(_batch_extract_one, t): t for t in tasks
             }
@@ -285,6 +324,8 @@ def handle_batch_vanilla_extract() -> Optional[str]:
     if failed:
         for mod_name, mod_dir, reason in failed:
             ui.print_warning(f"  · {mod_name}: {reason}")
-    if success_count > 0:
-        return str(output_base_path)
-    return None
+    return BatchExtractResult(
+        output_dir=str(output_base_path) if success_count > 0 else None,
+        success_count=success_count,
+        failed=failed,
+    )

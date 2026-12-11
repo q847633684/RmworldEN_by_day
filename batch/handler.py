@@ -118,6 +118,11 @@ def aggregate_chinese_translations_to_root(
     将根目录下各模组的 Languages/ChineseSimplified 的 Keyed 和 DefInjected 汇总到根目录。
     同名文件在扩展名前加序号 1、2、3…，不覆盖。
 
+    备注（为什么需要汇总及汇总后注意事项）：
+    - 多个模组存在同名翻译文件时，RimWorld 可能互相顶掉导致无法识别，因此需要汇总到根目录并按序号去重命名。
+    - 汇总后可能出现少量重复 Keyed 键（译文相同通常无影响，译文不同时游戏只会读取其中一份），调用完成后可按需提示/询问用户是否检查或统一。
+    - 汇总不会删除版本目录（如 1.7/）下的原文件；若后续出现重复加载提示，再由用户决定处理方式。
+
     Args:
         root_dir: 批量导出根目录（含多个模组子目录）
         versions: 可选，版本目录名列表如 ["1.5","1.6"]；为 None 时自动检测根目录下的版本号子目录
@@ -159,8 +164,12 @@ def aggregate_chinese_translations_to_root(
         cnt = 0
         if not src_dir.is_dir():
             return 0
+        out_resolved = out_dir.resolve()
         for f in src_dir.rglob("*.xml"):
             if not f.is_file():
+                continue
+            # 跳过汇总输出目录自身的文件：include_root 扫描根目录时会扫到上一次的输出，避免重复汇总
+            if out_resolved in f.resolve().parents:
                 continue
             rel = str(f.relative_to(src_dir)).replace("\\", "/")
             dest_path = _unique_dest_path(out_dir, rel, used)
@@ -259,6 +268,9 @@ def handle_aggregate_chinese_to_root():
     )
     ui.print_success(f"汇总完成：Keyed {k_count} 个文件，DefInjected {d_count} 个文件")
     ui.print_info(f"输出目录: {root}/Languages/ChineseSimplified/Keyed 与 DefInjected")
+    ui.print_info(
+        "备注：多模组同名文件已加序号防覆盖；若存在重复 Keyed 键或重复加载提示，可在汇总后按需检查。"
+    )
 
 
 def handle_batch_import_translations():

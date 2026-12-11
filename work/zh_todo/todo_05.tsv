@@ -1,0 +1,250 @@
+1250	VGE_BipedalOther.corePart.parts.13.parts.0.customLabel	right arm
+1251	VGE_BipedalOther.corePart.parts.9.parts.0.parts.1.customLabel	left eye
+1252	VGE_BipedalOther.corePart.parts.9.parts.0.parts.2.customLabel	right eye
+1253	VGE_Ceratopsid.corePart.parts.9.parts.0.parts.2.customLabel	left eye
+1254	VGE_Ceratopsid.corePart.parts.9.parts.0.parts.3.customLabel	right eye
+1255	VGE_Ceratopsid.label	ceratopsid
+1256	VGE_Sauropod.corePart.parts.9.parts.0.parts.1.customLabel	left eye
+1257	VGE_Sauropod.corePart.parts.9.parts.0.parts.2.customLabel	right eye
+1258	VGE_Sauropod.label	sauropod
+1259	VGE_Theropod.corePart.parts.10.customLabel	left leg
+1260	VGE_Theropod.corePart.parts.11.customLabel	right leg
+1261	VGE_Theropod.corePart.parts.9.parts.0.parts.1.customLabel	left eye
+1262	VGE_Theropod.corePart.parts.9.parts.0.parts.2.customLabel	right eye
+1263	VGE_Theropod.label	theropod
+1264	VGE_TheropodWithClaws.corePart.parts.10.customLabel	left leg
+1265	VGE_TheropodWithClaws.corePart.parts.11.customLabel	right leg
+1266	VGE_TheropodWithClaws.corePart.parts.9.parts.0.parts.1.customLabel	left eye
+1267	VGE_TheropodWithClaws.corePart.parts.9.parts.0.parts.2.customLabel	right eye
+1268	VGE_TheropodWithClaws.label	theropod
+1269	VGE_ThyreophoraeWithSpikes.corePart.parts.9.parts.0.parts.1.customLabel	left eye
+1270	VGE_ThyreophoraeWithSpikes.corePart.parts.9.parts.0.parts.2.customLabel	right eye
+1271	GR_Crest.label	crest
+1272	GR_FootClaw.labelShort	claw
+1273	GR_Spikes.label	spikes
+1274	GR_ArmClawAttackTool.label	arm claws
+1275	GR_LeftLeg.label	left leg
+1276	GR_RightLeg.label	right leg
+1277	GR_TailAttackTool.label	tail
+1278	GR_Chickennathus.label	chickennathus
+1279	GR_Diplobeetle.label	diplobeetle
+1280	GR_Parasaurolope.label	parasaurolope
+1281	GR_Raptortoise.label	raptortoise
+1282	GR_Spinobear.label	spinobear
+1283	GR_Stegothrumbo.label	stegothrumbo
+1284	GR_Triceraffalo.label	triceraffalo
+1285	GR_Velociwolf.label	velociwolf
+1286	GR_Chickennathus.label	chickennathus
+1287	GR_Chickennathus.tools.2.label	teeth
+1288	GR_Diplobeetle.label	diplobeetle
+1289	GR_Diplobeetle.tools.0.label	tail
+1290	GR_Diplobeetle.tools.1.label	left leg
+1291	GR_Diplobeetle.tools.2.label	right leg
+1292	GR_Parasaurolope.label	parasaurolope
+1293	GR_Parasaurolope.tools.0.label	head
+1294	GR_Raptortoise.label	raptortoise
+1295	GR_Raptortoise.tools.2.label	teeth
+1296	GR_Spinobear.label	spinobear
+1297	GR_Spinobear.tools.0.label	left leg
+1298	GR_Spinobear.tools.1.label	right leg
+1299	GR_Spinobear.tools.2.label	teeth
+1300	GR_Stegothrumbo.label	stegothrumbo
+1301	GR_Stegothrumbo.tools.0.label	tail
+1302	GR_Stegothrumbo.tools.1.label	head
+1303	GR_Triceraffalo.label	triceraffalo
+1304	GR_Triceraffalo.tools.0.label	horns
+1305	GR_Triceraffalo.tools.1.label	head
+1306	GR_Velociwolf.label	velociwolf
+1307	GR_Velociwolf.tools.2.label	teeth
+1308	GR_MadScientists.label	mad scientists
+1309	GR_AutonomousWeapons_Scorned.label	scorned
+1310	GR_Failures_Accepted.label	accepted
+1311	GR_Failures_Disliked.label	disliked
+1312	GR_Failures_Shameful.label	shameful
+1313	GR_HumanoidHybrids_Accepted.label	accepted
+1314	GR_HumanoidHybrids_Disliked.label	disliked
+1315	GR_HumanoidHybrids_Forbidden.label	forbidden
+1316	GR_WorktableSpeeds_Genomorpher.label	genomorpher
+1317	GR_WorktableSpeeds_Implants.label	implants
+1318	GR_MantisBird.corePart.parts.4.parts.0.parts.1.customLabel	left eye
+1319	GR_MantisBird.corePart.parts.4.parts.0.parts.2.customLabel	right eye
+1320	GR_MantisBird.corePart.parts.7.customLabel	left leg
+1321	GR_MantisBird.corePart.parts.8.customLabel	right leg
+1322	GR_QuadrupedAnimalWithPawsAndHorn.corePart.parts.8.parts.0.parts.1.customLabel	left eye
+1323	GR_QuadrupedAnimalWithPawsAndHorn.corePart.parts.8.parts.0.parts.2.customLabel	right eye
+1324	GR_QuadrupedAnimalWithPawsAndHorn.corePart.parts.8.parts.0.parts.3.customLabel	left ear
+1325	GR_QuadrupedAnimalWithPawsAndHorn.corePart.parts.8.parts.0.parts.4.customLabel	right ear
+1326	GR_QuadrupedAnimalWithPawsAndTusks.corePart.parts.9.parts.0.parts.1.customLabel	left eye
+1327	GR_QuadrupedAnimalWithPawsAndTusks.corePart.parts.9.parts.0.parts.2.customLabel	right eye
+1328	GR_QuadrupedAnimalWithPawsAndTusks.corePart.parts.9.parts.0.parts.3.customLabel	left ear
+1329	GR_QuadrupedAnimalWithPawsAndTusks.corePart.parts.9.parts.0.parts.4.customLabel	right ear
+1330	GR_Boomnotherium.label	boomnotherium
+1331	GR_Chickenlodon.label	chickenlodon
+1332	GR_Doedicoon.label	doedicoon
+1333	GR_Elasmobearium.label	elasmobearium
+1334	GR_Lizardochs.label	lizardochs
+1335	GR_Lizardochs.labelFemale	lizardochs cow
+1336	GR_Lizardochs.labelPlural	lizardochses
+1337	GR_Mantistanis.label	mantistanis
+1338	GR_Mantistanis.labelPlural	mantistanises
+1339	GR_Paraceramuffalo.label	paraceramuffalo
+1340	GR_Thrumdraeodon.label	thrumdraeodon
+1341	GR_Boomnotherium.label	boomnotherium
+1342	GR_Boomnotherium.tools.0.label	tusk
+1343	GR_Boomnotherium.tools.3.label	head
+1344	GR_Chickenlodon.label	chickenlodon
+1345	GR_Doedicoon.label	doedicoon
+1346	GR_Doedicoon.tools.0.label	tail
+1347	GR_Elasmobearium.label	elasmobearium
+1348	GR_Elasmobearium.tools.3.label	horn
+1349	GR_Lizardochs.label	lizardochs
+1350	GR_Lizardochs.tools.2.label	horn
+1351	GR_Lizardochs.tools.3.label	head
+1352	GR_Mantistanis.label	mantistanis
+1353	GR_Mantistanis.tools.0.label	claws
+1354	GR_Paraceramuffalo.label	paraceramuffalo
+1355	GR_Thrumdraeodon.label	thrumdraeodon
+1356	GR_Thrumdraeodon.tools.0.label	horn
+1357	GR_WoolyWolf.tools.3.label	tusk
+1358	RB_BeeBody.label	bee body
+1359	RB_Abdomen.label	abdomen
+1360	RB_InsectMouth.label	mouth
+1361	RB_InsectSting.label	stinger
+1362	RB_InsectWing.label	wing
+1363	RB_SmallInsectLeg.label	small leg
+1364	RB_Thorax.label	thorax
+1365	RB_LegAttackTool.label	leg
+1366	RB_Sting.label	stinger
+1367	BR_BeeExplosion.label	bee explosion
+1368	RB_BlindingBuildup.stages.0.label	initial-hidden
+1369	RB_BlindingBuildup.stages.1.label	initial
+1370	RB_BlindingBuildup.stages.2.label	minor
+1371	RB_BlindingBuildup.stages.3.label	moderate
+1372	RB_BlindingBuildup.stages.4.label	serious
+1373	RB_BlindingBuildup.stages.5.label	extreme
+1374	RB_BlindingBuildup.stages.6.label	nauseating
+1375	RB_ChemfuelBuildup.stages.0.label	initial
+1376	RB_ChemfuelBuildup.stages.1.label	initial
+1377	RB_ChemfuelBuildup.stages.2.label	minor
+1378	RB_ChemfuelBuildup.stages.3.label	moderate
+1379	RB_ChemfuelBuildup.stages.4.label	serious
+1380	RB_ChemfuelBuildup.stages.5.label	extreme
+1381	RB_ParalysisBuildup.label	paralysis
+1382	RB_ParalysisBuildup.stages.0.label	initial
+1383	RB_ParalysisBuildup.stages.1.label	stunned
+1384	RB_ParalysisBuildup.stages.3.label	paralysed
+1385	RB_ToxicBuildup.stages.0.label	initial
+1386	RB_ToxicBuildup.stages.1.label	initial
+1387	RB_ToxicBuildup.stages.2.label	minor
+1388	RB_ToxicBuildup.stages.3.label	moderate
+1389	RB_ToxicBuildup.stages.4.label	serious
+1390	RB_ToxicBuildup.stages.5.label	extreme
+1391	GR_BeeHybrid_Bearbee.label	bearbee
+1392	GR_BeeHybrid_Boombee.label	boombee
+1393	GR_BeeHybrid_Catbee.label	catbee
+1394	GR_BeeHybrid_Chickenbee.label	chickenbee
+1395	GR_BeeHybrid_Lizardbee.label	lizardbee
+1396	GR_BeeHybrid_Mousebee.label	mousebee
+1397	GR_BeeHybrid_Muffalobee.label	muffalobee
+1398	GR_BeeHybrid_Spiderbee.label	spiderbee
+1399	GR_BeeHybrid_Thrumbee.label	thrumbee
+1400	GR_BeeHybrid_Wolfbee.label	wolfbee
+1401	RB_BeeBomb.label	bee shell
+1402	RB_Quill.label	quill
+1403	GR_BeeGenetic.label	bee genome
+1404	RB_Bee_Leather.label	bee leather
+1405	RB_Genewax.label	genewax
+1406	GR_BeeHybrid_Bearbee.label	bearbee
+1407	GR_BeeHybrid_Bearbee.tools.1.label	claws
+1408	GR_BeeHybrid_Boombee.label	boombee
+1409	GR_BeeHybrid_Boombee.tools.1.label	claws
+1410	GR_BeeHybrid_Catbee.label	catbee
+1411	GR_BeeHybrid_Catbee.tools.1.label	claws
+1412	GR_BeeHybrid_Chickenbee.label	chickenbee
+1413	GR_BeeHybrid_Chickenbee.tools.1.label	claws
+1414	GR_BeeHybrid_Lizardbee.label	lizardbee
+1415	GR_BeeHybrid_Lizardbee.tools.1.label	claws
+1416	GR_BeeHybrid_Mousebee.label	mousebee
+1417	GR_BeeHybrid_Mousebee.tools.1.label	claws
+1418	GR_BeeHybrid_Muffalobee.label	muffalobee
+1419	GR_BeeHybrid_Muffalobee.tools.1.label	claws
+1420	GR_BeeHybrid_Spiderbee.label	spiderbee
+1421	GR_BeeHybrid_Spiderbee.tools.1.label	claws
+1422	GR_BeeHybrid_Thrumbee.label	thrumbee
+1423	GR_BeeHybrid_Thrumbee.tools.0.label	horn
+1424	GR_BeeHybrid_Thrumbee.tools.2.label	claws
+1425	GR_BeeHybrid_Wolfbee.label	wolfbee
+1426	GR_BeeHybrid_Wolfbee.tools.1.label	claws
+1427	VGE_MechanicalTail.label	tail
+1428	VGE_AstrofireDamage.label	astrofire
+1429	VGE_ExtinguishAstrofire.label	extinguish
+1430	VGE_Combat.label	Combat
+1431	VGE_Fuel.label	Fuel
+1432	VGE_Platform.label	Platform
+1433	VGE_Vacuum.label	Vacuum
+1434	VGE_Comet.label	comet
+1435	VGE_Heatsink.label	heatsink
+1436	VGE_Comet.label	comet
+1437	VGE_Comet.letterLabel	comet
+1438	VGE_IceAsteroid.label	ice asteroid
+1439	VGE_GravshipGeneration.label	temp map
+1440	VGE_Astropede.label	astropede
+1441	VGE_Hunter.label	hunter
+1442	VGE_Gravtech.label	gravtech
+1443	VGE_GravhulkLaunch.roles.0.label	pilot
+1444	VGE_GravhulkLaunch.roles.1.label	copilot
+1445	VGE_GravjumperLaunch.roles.0.label	pilot
+1446	VGE_GravjumperLaunch.roles.1.label	copilot
+1447	VGE_AsteroidIce.label	asteroid ice
+1448	VGE_AstrofuelTap.label	astrofuel tap
+1449	VGE_Astropurifier.label	astropurifier
+1450	VGE_Agrocell.label	agrocell
+1451	VGE_GaussGun.label	gauss gun
+1452	VGE_Gun_GaussGun.label	gauss gun
+1453	VGE_Gun_JavelinPod.label	javelin pod
+1454	VGE_JavelinPod.label	javelin pod
+1455	VGE_MedbayBed.label	medbay bed
+1456	VGE_Gravlift.label	gravlift
+1457	VGE_MaintenanceHub.label	maintenance hub
+1458	VGE_VacBarrierDouble.label	vac barrier (2x1)
+1459	VGE_VacBarrierQuintuple.label	vac barrier (5x1)
+1460	VGE_VacBarrierTriple.label	vac barrier (3x1)
+1461	VGE_VacCheckpoint.label	vac checkpoint
+1462	VGE_Astrofuel.label	astrofuel
+1463	VGE_Oxyalgae.label	oxyalgae
+1464	VGE_Astropede.label	astropede
+1465	VGE_Hunter.label	hunter
+1466	VGE_Hunter.tools.0.label	head
+1467	VGE_MassLance.tools.0.label	barrel
+1468	VGE_RocketswarmPod.label	rocketswarm pod
+1469	VGE_RocketswarmPod.tools.0.label	barrel
+1470	VGE_StartingGravjumper_Default.label	Default
+1471	VGE_StartingGravjumper_Fighter.label	Fighter
+1472	VGE_StartingGravjumper_OdysseyDLC.label	Odysseus
+1473	VGE_StartingGravjumper_Runaway.label	Runaway
+1474	VGE_Astrofire.label	astrofire
+1475	VGE_CollectGravdata.gerund	collecting
+1476	VGE_CollectGravdata.verb	collect
+1477	VGE_DoBillsCook.gerund	cooking at
+1478	VGE_DoBillsCook.verb	cook
+1479	VGE_DoBillsMachiningTable.gerund	working at
+1480	VGE_DoBillsMachiningTable.verb	work at
+1481	VGE_DoBillsMakeApparel.gerund	tailoring at
+1482	VGE_DoBillsMakeApparel.verb	tailor at
+1483	VGE_DoBillsMakeWeapons.gerund	smithing at
+1484	VGE_DoBillsMakeWeapons.verb	smith at
+1485	VGE_MaintainGrav.gerund	maintaining
+1486	VGE_MaintainGrav.verb	maintain
+1487	VGE_OperateScannerCluster.gerund	scanning at
+1488	VGE_OperateScannerCluster.verb	scan at
+1489	VGE_IceAsteroid.label	ice asteroid
+1490	VGE_Alert_LowOxygen	Low oxygen
+1491	VGE_AstrofireInHomeArea	Astrofire!
+1492	VGE_ColorPickerValue	brightness
+1493	VGE_DiscardMap	Discard the map
+1494	VGE_DontSettle	Don't settle
+1495	VGE_FuelTab_OtherFuel	fuel
+1496	VGE_FuelTab_Range	range
+1497	VGE_GravcoreTax	gravcore tax
+1498	VGE_Gravhulk	gravhulk
+1499	VGE_Gravjumper	gravjumper

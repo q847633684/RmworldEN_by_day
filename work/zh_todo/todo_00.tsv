@@ -1,0 +1,250 @@
+0	VAE_EnlightenedAristocracy.tracker.title	Count
+1	T-800.label	T-800
+2	VAE_GetAGhoul.description	Get a ghoul
+3	VAE_GetAGhoul.label	Don't Let it Get Hungry
+4	VAE_Nananana.label	Na-na-na-na
+5	VAE_Witcher.label	Witcher
+6	VAE_DLCTab.label	DLC
+7	VAE_Bloodsuckers.label	Bloodsuckers
+8	VAE_MeltingPot.label	Melting Pot
+9	VAE_NewGeneration.label	New Generation
+10	VAE_DLCTab.label	DLC
+11	VAE_Multiculture.label	Multiculture
+12	VAE_Wololo.label	Wololo
+13	VAE_DLCTab.label	DLC
+14	VAE_GravshipLanding.label	To Boldly Go
+15	VAE_OdysseyBiomes.label	Odysseus
+16	VAE_SpaceChickens.label	Kurzgesagt
+17	VAE_VisitAsteroid.label	Pebble in the Sky
+18	VAE_VisitDeserts.label	Parched and dry
+19	VAE_VisitIcy.label	Subzero
+20	VAE_VisitRivers.label	Let it Flow
+21	VAE_VisitSwamps.label	Get Out of my Swamp!
+22	VAE_DLCTab.label	DLC
+23	VAE_BlueBlood.tracker.title	Freeholder
+24	VAE_EnlightenedAristocracy.tracker.title	Count
+25	VAE_NobleDeeds.tracker.title	Acolyte
+26	VAE_NotInMyBackyard.label	Not in my Backyard
+27	VAE_TheRoyalCourt.tracker.title	Knight
+28	VAE_UpTheRanks.label	Up the Ranks
+29	VAE_UpTheRanks.tracker.title	Knight
+30	VAE_DLCTab.label	DLC
+31	AEXP_Panda.tools.3.label	head
+32	VAERoy_PsychicSensitivity.stages.0.label	+25%
+33	VAERoy_PsychicSensitivity.stages.1.label	+50%
+34	VAERoy_PsychicSensitivity.stages.2.label	+75%
+35	VAERoy_PsychicSensitivity.stages.3.label	+100%
+36	VAERoy_PsychicSensitivity.stages.4.label	+125%
+37	VAERoy_PsychicSensitivity.stages.5.label	+150%
+38	VAERoy_PsychicSensitivity.stages.6.label	+175%
+39	VAERoy_PsychicSensitivity.stages.7.label	+200%
+40	VAEWaste_Hydra.label	hydra
+41	VAEWaste_Megatardi.label	megatardi
+42	VAEWaste_Pestigator.label	pestigator
+43	VAEWaste_Toxafox.label	toxafox
+44	VAEWaste_Toxbear.label	toxbear
+45	VAEWaste_Toxiguana.label	toxiguana
+46	VAEWaste_Toxlion.label	toxlion
+47	VAEWaste_Toxscorpion.label	toxscorpion
+48	VAEWaste_Wasteboar.label	wasteboar
+49	VAEWaste_Wastedeer.label	wastedeer
+50	VAEWaste_Wasteffalo.label	wasteffalo
+51	VAEWaste_Hydra.label	hydra
+52	VAEWaste_Megatardi.label	megatardi
+53	VAEWaste_Pestigator.comps.0.message	VAEWaste_PestigatorNotTameable
+54	VAEWaste_Toxbear.comps.2.message	VAEWaste_ToxbearNotTameable
+55	VAEWaste_Wasteboar.label	wasteboar
+56	VAEA.label	VAE - Accessories
+57	Juggernaut.label	JUGGERNAUT!
+58	iDontSeeAnyone.label	I Don't See Anyone!
+59	sierra117.label	Sierra 117
+60	VAspirE_RaidABioLab.label	raid a bio-lab
+61	VAspirE_Winged.label	fly
+62	VAspirE_UseADeclassifier.label	use a declassifier
+63	VAspirE_GetEntombed.label	get entombed
+64	VBE_AbandonedColonist.titleShort	Colonist
+65	VBE_AddictedGamer.titleShort	Gamer
+66	VBE_AdventurousDreamer.titleShort	Dreamer
+67	VBE_AimlessDilettante.titleShort	Dilettante
+68	VBE_AndroidHunter.titleShort	Hunter
+69	VBE_AnimatronicMechanic.titleShort	Mechanic
+70	VBE_AnomalousCreatureResearcher.titleShort	Researcher
+71	VBE_Apprentice.title	Apprentice
+72	VBE_Apprentice.titleShort	Apprentice
+73	VBE_AquaponicWorker.titleShort	Fishfarmer
+74	VBE_ArchotechFanatic.titleShort	Archofanatic
+75	VBE_ArtCritic.title	Art critic
+76	VBE_ArtCritic.titleShort	Critic
+77	VBE_AtomicBombardier.titleShort	Bombardier
+78	VBE_Barber.title	Barber
+79	VBE_Barber.titleShort	Barber
+80	VBE_Bioweapon.title	Bioweapon
+81	VBE_Bioweapon.titleShort	Bioweapon
+82	VBE_Blackguard.title	Blackguard
+83	VBE_Blackguard.titleShort	Blackguard
+84	VBE_BlacksmithApprentice.titleShort	Apprentice
+85	VBE_BloodKnight.titleShort	Bloodletter
+86	VBE_BloodlineFounder.titleShort	Founder
+87	VBE_BountyHunter.titleShort	Hunter
+88	VBE_Bullleaper.titleShort	Acrobat
+89	VBE_BureaucraticProgrammer.titleShort	bureaucrat
+90	VBE_CannibalisticSurgeon.titleShort	Surgeon
+91	VBE_Cannonfodder.title	Cannonfodder
+92	VBE_Cannonfodder.titleShort	Cannonfodder
+93	VBE_Catastrophe.title	Catastrophe
+94	VBE_Catastrophe.titleShort	Catastrophe
+95	VBE_CaveinSurvivor.titleShort	Survivor
+96	VBE_CenturionsDeputy.titleShort	Optio
+97	VBE_ChemfuelFarmer.titleShort	Farmer
+98	VBE_Chemist.title	Chemist
+99	VBE_Chemist.titleShort	Chemist
+100	VBE_ChildSoldier.titleShort	Soldier
+101	VBE_ChildofTheAnimaTree.titleShort	Psychic
+102	VBE_CivilRightsActivist.titleShort	Activist
+103	VBE_ClonedHeir.titleShort	Clone
+104	VBE_CoginTheMachine.title	Cog in the machine
+105	VBE_CoginTheMachine.titleShort	Cog
+106	VBE_Commenter.title	Commenter
+107	VBE_Commenter.titleShort	Commenter
+108	VBE_CorporateMascot.titleShort	Mascot
+109	VBE_CorporateSpy.title	Corporate spy
+110	VBE_CorporateSpy.titleShort	Spy
+111	VBE_CorruptPolitician.titleShort	Politician
+112	VBE_CosplayEnthusiast.titleShort	Cosplayer
+113	VBE_CriminalPriest.titleShort	Priest
+114	VBE_Cryonic.title	Cryonic
+115	VBE_Cryonic.titleShort	Cryonic
+116	VBE_CultLeader.titleShort	Cultist
+117	VBE_CyberDilettante.titleShort	Techie
+118	VBE_DeepSpaceScrapper.titleShort	Scrapper
+119	VBE_Demoscener.title	Demoscener
+120	VBE_Demoscener.titleShort	Demoscener
+121	VBE_DeposedRoyalty.titleShort	Royalty
+122	VBE_DesertSurvivor.titleShort	Survivor
+123	VBE_Dietetician.title	Dietitian
+124	VBE_Dietetician.titleShort	Dietitian
+125	VBE_DogWalker.title	Dog walker
+126	VBE_DogWalker.titleShort	Walker
+127	VBE_Doomsayer.title	Doomsayer
+128	VBE_Doomsayer.titleShort	Doomsayer
+129	VBE_DrillOperator.titleShort	Driller
+130	VBE_DroneOperator.titleShort	Controller
+131	VBE_EldestCaretaker.titleShort	Caretaker
+132	VBE_EnlistedTeen.titleShort	Enlisted
+133	VBE_ExtranetTroll.titleShort	Troll
+134	VBE_FanaticInventor.titleShort	Inventor
+135	VBE_FashionDesigner.titleShort	Seamstress
+136	VBE_Florist.title	Florist
+137	VBE_Florist.titleShort	Florist
+138	VBE_FoodCritic.titleShort	Critic
+139	VBE_ForcedPrimitivist.titleShort	Primitivist
+140	VBE_Foreman.title	Foreman
+141	VBE_Foreman.titleShort	Foreman
+142	VBE_ForgottenChild.titleShort	Disappeared
+143	VBE_FormerChiefFinancialOfficer.titleShort	Ex-CFO
+144	VBE_ForsakenPatriot.titleShort	Patriot
+145	VBE_Freak.title	Freak
+146	VBE_Freak.titleShort	Freak
+147	VBE_FringeShitposter.titleShort	Shitposter
+148	VBE_GalleryJanitor.titleShort	Janitor
+149	VBE_GeneModdedBeauty.titleShort	Beauty
+150	VBE_GeneticReincarnation.titleShort	Reincarnation
+151	VBE_GiftedBurnout.titleShort	Gifted
+152	VBE_HostessInTraining.titleShort	Hostess
+153	VBE_Housecarl.title	Housecarl
+154	VBE_Housecarl.titleShort	Housecarl
+155	VBE_HumanFarm.titleShort	Meat
+156	VBE_HumanSupremacist.titleShort	Supremacist
+157	VBE_ImperialCircusPerformer.titleShort	Clown
+158	VBE_IncompetentPilot.titleShort	Incompetent
+159	VBE_IndustrialGunsmith.titleShort	Gunsmith
+160	VBE_IndustrialSoldier.titleShort	Soldier
+161	VBE_IndustrialTinkerer.titleShort	Tinkerer
+162	VBE_IndustrialWorldCounterterrorist.titleShort	Counterterrorist
+163	VBE_Informant.title	Informant
+164	VBE_Informant.titleShort	Informant
+165	VBE_InformationSponge.titleShort	Sponge
+166	VBE_Jeweler.title	Jeweler
+167	VBE_Jeweler.titleShort	Jeweler
+168	VBE_JuniorJeweler.titleShort	Mineralogist
+169	VBE_LandscapePainter.titleShort	Painter
+170	VBE_Landsknecht.title	Landsknecht
+171	VBE_Landsknecht.titleShort	Landsknecht
+172	VBE_LifelongPersonalAssistant.titleShort	Assistant
+173	VBE_LighthouseKeeper.titleShort	Keeper
+174	VBE_LightingAssistant.titleShort	Lighter
+175	VBE_LiteraryCritic.titleShort	Critic
+176	VBE_LoneTraveller.titleShort	Traveller
+177	VBE_Maid.title	Maid
+178	VBE_Maid.titleShort	Maid
+179	VBE_Marauder.title	Marauder
+180	VBE_Marauder.titleShort	Marauder
+181	VBE_Mariner.title	Mariner
+182	VBE_Mariner.titleShort	Mariner
+183	VBE_MarineworldResearcher.titleShort	Marineworlder
+184	VBE_Masterofceremonies.titleShort	Arbiter
+185	VBE_MattressTester.titleShort	Mattress
+186	VBE_MedicineProdigy.titleShort	Prodigy
+187	VBE_MedievalOrphan.titleShort	Orphan
+188	VBE_MedievalPage.titleShort	Page
+189	VBE_MidworldProgrammer.titleShort	Programmer
+190	VBE_MilitarySurplusSupplier.titleShort	Supplier
+191	VBE_ModelCitizen.titleShort	Citizen
+192	VBE_NatureLover.titleShort	Naturist
+193	VBE_NoirDetective.titleShort	Detective
+194	VBE_OldWarSurvivor.title	Old war survivor
+195	VBE_OldWarSurvivor.titleShort	Survivor
+196	VBE_OliveFarmer.titleShort	Farmer
+197	VBE_Oracle.title	Oracle
+198	VBE_Oracle.titleShort	Oracle
+199	VBE_OrphanThief.titleShort	Orphan
+200	VBE_PathologicalLiar.titleShort	Liar
+201	VBE_PirateChef.titleShort	Chef
+202	VBE_PirateKid.title	Pirate kid
+203	VBE_PirateKid.titleShort	Pirate
+204	VBE_PodChild.title	Pod child
+205	VBE_PodChild.titleShort	Escapee
+206	VBE_PondDesigner.titleShort	Gardener
+207	VBE_PreservationistRuler.titleShort	Preserver
+208	VBE_PrivateContractor.titleShort	Bought
+209	VBE_PrivateerCaptain.titleShort	Captain
+210	VBE_Propagandist.title	Propagandist
+211	VBE_Propagandist.titleShort	Propagandist
+212	VBE_ProsecutedWarVeteran.titleShort	Prosecuted Vet
+213	VBE_Pushover.title	Pushover
+214	VBE_Pushover.titleShort	Pushover
+215	VBE_ReincarnatedSoul.titleShort	Reincarnated
+216	VBE_ReluctantCadet.titleShort	Cadet
+217	VBE_ResearchScientist.titleShort	Researcher
+218	VBE_Rocker.title	Rocker
+219	VBE_Rocker.titleShort	Rocker
+220	VBE_RodentRancher.titleShort	Rancher
+221	VBE_Rudie.title	Rudie
+222	VBE_Rudie.titleShort	Rudie
+223	VBE_ShipSalvager.titleShort	Salvager
+224	VBE_SiloManager.titleShort	Manager
+225	VBE_Simraised.title	Sim-raised
+226	VBE_Simraised.titleShort	Sheltered
+227	VBE_SlaveTrader.titleShort	Slaver
+228	VBE_Sommelier.title	Sommelier
+229	VBE_Sommelier.titleShort	Sommelier
+230	VBE_Standardbearer.title	Standard-bearer
+231	VBE_Standardbearer.titleShort	Banneret
+232	VBE_StarfighterMaintainer.titleShort	Mechanic
+233	VBE_StarvingArtist.titleShort	Artist
+234	VBE_StewCooker.titleShort	Cook
+235	VBE_StrangeChild.titleShort	Psychopath
+236	VBE_StructuralEngineer.titleShort	Engineer
+237	VBE_TaxCollector.title	Tax collector
+238	VBE_TaxCollector.titleShort	Collector
+239	VBE_Thane.title	Thane
+240	VBE_Thane.titleShort	Thane
+241	VBE_TombMaker.titleShort	Sepulcherist
+242	VBE_TrainDriver.titleShort	Engineer
+243	VBE_TraineeCombatMedic.titleShort	Paramedic
+244	VBE_Translator.title	Translator
+245	VBE_Translator.titleShort	Translator
+246	VBE_TravelingLocksmith.titleShort	Locksmith
+247	VBE_TunerPunk.titleShort	Tuner
+248	VBE_UrbworldRioter.titleShort	Rioter
+249	VBE_UrbworldWarStudent.titleShort	Student

@@ -1,0 +1,250 @@
+500	VQEMH_HunterHuntMonster.gerund	hunting
+501	VQEMH_HunterHuntMonster.verb	hunt
+502	VRE_Days	days
+503	VRE_Feratype	Feratype
+504	VRE_LifespanFactor	Lifespan
+505	VRE_Stability	Stability
+506	VRE_StillbornLabel	Stillborn {0}
+507	VRE_TabAnimalGenes	Genes
+508	VRE_Trainability	Trainability set to
+509	VPE_BeautyByAge	Beauty by age: +{0}
+510	VPE_RealAge	Age: {0}
+511	VPE_ReplantFlower	Replant
+512	VQEMH_TabMonster	Monster
+513	Outposts.Commands.AddPawn.Label	Add pawn
+514	PipeSystem_TurretResourceOff	no {RESOURCENAME}
+515	VEF.EnableWeatherDamage	{0}
+516	VFEC.Scorpion.SetUp	Set up scorpion
+517	VFED_DeserterEndgame.root.nodes.21.text	[shuttleLetterText]
+518	VFED_PlotMission.root.nodes.9.title	$nobleTitle
+519	VFED_NewSafehaven.label	New Safehaven
+520	VFEE_Deserters.label	deserters
+521	VFEE_NewFamily.label	New Family
+522	VFEE_CutToxblade.label	cut
+523	VFEE_StabToxblade.label	stab
+524	VFEE.ArtExhibit.Label	art exhibit
+525	VFEE.Parade.Label	parade
+526	VFEE.Parade.CalledOffIn	Called off in {0}
+527	VFEE.Parade.PadBlockedBy	blocked by {0}
+528	VFEE.Parade.PadCell	cell
+529	VFEE.Parade.PadCellsOf	{0} of {1}
+530	VFEI2_OpportunitySite_InsectoidHive.root.nodes.13.node.nodes.1.nodeIfChosenPawnSignalUsed.label	[asker_faction_royalFavorLabel]
+531	VFEI2_Patriarch.comps.5.message	VFEI2_PatriarchNotTameable
+532	VFEI2_AchievementsTab.label	VFE - Insectoids 2
+533	VFEM2_OpportunitySite_Skirmish.root.nodes.15.node.nodes.1.nodeIfChosenPawnSignalUsed.label	[asker_faction_royalFavorLabel]
+534	VFEM2_Gun_Flintlock.label	flintlock
+535	VFEM2_Gun_Flintlock.tools.0.label	grip
+536	VFEM2_Gun_Flintlock.tools.1.label	barrel
+537	VFEM2_Gun_Musket.label	musket
+538	VFEM2_Gun_Musket.tools.0.label	stock
+539	VFEM2_Gun_Musket.tools.1.label	barrel
+540	VFEM2_Gun_Musket.tools.2.label	bayonet
+541	VFEM2_HemogenDraught.stages.0.label	fading
+542	VFEM2_HemogenDraught.stages.1.label	potent
+543	VFEM2_Structure_Norse.label	norse
+544	VFEM2_Viking.label	viking
+545	VFEM2_ClarityDraught.stages.0.label	fading
+546	VFEM2_ClarityDraught.stages.1.label	potent
+547	VFEM2_RoyalJellyDraught.stages.0.label	fading
+548	VFEM2_RoyalJellyDraught.stages.1.label	potent
+549	VFEP_Camaraderie.label	camaraderie
+550	VFEP_PirateMeme.label	pirate
+551	VFEP_Camaraderie_Exalted.label	exalted
+552	VFEP_Camaraderie_Respected.label	respected
+553	VFEP_IdeoRole_Captain.label	captain
+554	VFEP_SingingShantiesBehaviour.roles.0.label	chanter
+555	VFEP_SingingShantiesOutcome.outcomeChances.0.label	Boring
+556	VFEP_SingingShantiesOutcome.outcomeChances.1.label	Lame
+557	VFEP_SingingShantiesOutcome.outcomeChances.2.label	Rousing
+558	VFEP_SingingShantiesOutcome.outcomeChances.3.label	Amazing
+559	VFEP_WarcasketGun_CryptoCannon.tools.0.label	stock
+560	VFEP_WarcasketGun_CryptoCannon.tools.1.label	barrel
+561	VFEP_Box_Warbolter.label	warbolter
+562	VWEB_Rocket.label	rocket
+563	VWEB_Warbolter.label	warbolter
+564	VWEB_Warbolter.tools.0.label	stock
+565	VWEB_Warbolter.tools.1.label	barrel
+566	VFEP_WarcasketGun_Railgun.tools.0.label	barrel
+567	VFEP_WarcasketGun_LaserBlaster.tools.0.label	barrel
+568	VFEP_WarcasketGun_SalvagedLaserEradicator.tools.0.label	barrel
+569	VFEP_WarcasketGun_TearGasGrenadeLauncher.tools.0.label	stock
+570	VFEP_WarcasketGun_TearGasGrenadeLauncher.tools.1.label	barrel
+571	VFEP_WarcasketGun_FoldingGun.tools.0.label	stock
+572	VFEP_WarcasketGun_FoldingGun.tools.1.label	barrel
+573	Chemshined.stages.0.label	chemshined
+574	VFET_WildMen.label	Wild Men
+575	VFEFactory_Factories.label	Factory
+576	VFEFactory_HaulFromConveyor.reportString	hauling.
+577	VFEFactory_DigForMetals.label	Dig for metals
+578	VFEFactory_FactoryRoom.label	factory
+579	VFEFactory_FactoryCategory.label	factories
+580	VFEFactory_Conveyor.label	conveyor
+581	VFEFactory_Autofarmer.label	autofarmer
+582	VFEFactory_Autoloom.label	autoloom
+583	VFEFactory_AteProcessedMince.stages.0.label	ate raw mince
+584	VFEFactory_Autoloom_.label	Make {0}
+585	VFEFactory_FishingProcess_.label	Breed {0}
+586	VFEFactory_MachiningBay_.label	Make {0}
+587	VFEFactory_Autoharvesting	Autoharvesting
+588	VFEFactory_Autosowing	Autosowing
+589	VFEFactory_CancelAutofarmer	Cancel
+590	VFEFactory_DirectionEast	East
+591	VFEFactory_DirectionNorth	North
+592	VFEFactory_DirectionSouth	South
+593	VFEFactory_DirectionWest	West
+594	VFEFactory_Overclock	Overclock: {0}
+595	VFEFactory_RandomFishAmount	1 to 3 fish
+596	VFEFactory_StartAutofarmer	Start
+597	VFEFactory_TabSplitterFilter	Filter
+598	VFEPD_Stonks.label	stonks
+599	VFEPD_AB_TarPump.label	tar pump
+600	VFEPD_Aaklac.label	aaklac
+601	VFEPD_DribblingCap.label	dribbling cap
+602	VFEPD_FanPalm.label	fan palm
+603	VFEPD_GiantAgariTox.label	agaritox
+604	VFEPD_Gomphoeria.label	gomphoeria
+605	VFEPD_Iashiphus.label	iashiphus
+606	VFEPD_RedBugloss.label	red bugloss
+607	VFEPD_Slimecasia.label	slimecasia
+608	VFEPD_TangleTea.label	tangle tea
+609	VFEPD_ToxiBulb.label	toxibulb
+610	VFEPD_Atheism.label	atheism
+611	VFEPD_CanopicJar.label	canopic jar
+612	VFEPD_CanopicJarB.label	canopic jar
+613	VFEPD_CanopicJarC.label	canopic jar
+614	VFEPD_CanopicJarD.label	canopic jar
+615	VFEPD_Cog.label	cog
+616	VFEPD_EyeOfHorus.label	eye of ra
+617	VFEPD_Khanda.label	khanda
+618	VFEPD_Megalith.label	megalith
+619	VFEPD_Obelisk.label	obelisk
+620	VFEPD_Skull.label	skull
+621	VFEPD_SmallPyramid.label	pyramid
+622	VFEPD_Sphinx.label	sphinx
+623	VFEPD_Star.label	star
+624	VFEPD_AV_Cog.label	Cog
+625	VFEPD_Brig.label	Brig
+626	VFEPD_Caravel.label	Caravel
+627	VFEPD_Frigate.label	Frigate
+628	VFEPD_Galleon.label	Galleon
+629	VFEPD_Junk.label	Junk
+630	VFEPD_Longship.label	Longship
+631	VFEPD_Sloop.label	Sloop
+632	VFEPD_Balloon.label	Balloon
+633	VFEPD_Chariot.label	Chariot
+634	VFEPD_DogSled.label	Dog Sled
+635	VFEPD_Hwacha.label	Hwacha
+636	VFEPD_OxCart.label	Ox cart
+637	VFEPD_Palanquin.label	Palanquin
+638	VFEPD_Rickshaw.label	Rickshaw
+639	VFEPD_WarChariot.label	War chariot
+640	VFEPD_Wheelbarrow.label	Wheelbarrow
+641	VFEPD_AncientDamagedSunlamp.description	An ancient self-powered sun lamp. Its internal power supply is completely depleted.
+642	VFEPD_AncientDamagedSunlamp.label	damaged sun lamp
+643	VFEPD_AncientDualHydroponicsBasin.description	An ancient artificial nutrient bath for growing plants. Its core components have long been damaged and are now a pile of useless scrap iron.
+644	VFEPD_AncientDualHydroponicsBasin.label	ancient dual hydroponics
+645	VFEPD_AncientNutrientDispenser.description	An ancient nutrient solution dispenser that was used to process and convert nutrient ointments into nutrient solutions, and then transport nutrient solutions for hydroponic cultivation through a pipeline system. Inactive.
+646	VFEPD_AncientNutrientDispenser.label	ancient nutrient solution dispenser
+647	VFEPD_AncientNutrientPump.description	An ancient nutrient solution pump. This pump has been damaged.
+648	VFEPD_AncientNutrientPump.label	ancient nutrient pump
+649	VFEPD_AncientNutrientSolutionFermenter.description	An ancient nutrient solution fermenter used to process a series of raw food or fertilizers in a fermentation tank and separate them to obtain nutrient solution. Inactive.
+650	VFEPD_AncientNutrientSolutionFermenter.label	ancient nutrient solution fermenter
+651	VFEPD_AncientNutrientSolutionStorageTank.description	Ancient nutrient solution storage tanks. Inactive.
+652	VFEPD_AncientNutrientSolutionStorageTank.label	ancient nutrient solution storage tank
+653	VFEPD_AncientSunlamp.description	An ancient self-powered sun lamp. Its shell is sturdy, and it was powered by a thermonuclear battery, now depleted.
+654	VFEPD_AncientSunlamp.label	ancient sun lamp
+655	VFEPD_ClothCrate.description	Fake bolts of cloth stacked in a crate.
+656	VFEPD_ClothCrate.label	cloth crate
+657	VFEPD_DamagedHydro.description	An ancient artificial nutrient bath for growing plants. Its core components have long been damaged and are now a pile of useless scrap iron.
+658	VFEPD_DamagedHydro.label	damaged ancient hydroponics
+659	VFEPD_DamagedHydroB.description	An ancient artificial nutrient bath for growing plants. Its core components have long been damaged and are now a pile of useless scrap iron.
+660	VFEPD_DamagedHydroB.label	damaged ancient hydroponics
+661	VFEPD_DamagedHydroC.description	An ancient artificial nutrient bath for growing plants. Its core components have long been damaged and are now a pile of useless scrap iron.
+662	VFEPD_DamagedHydroC.label	damaged ancient hydroponics
+663	VFEPD_DevilstrandCrate.description	Fake bolts of devilstrand stacked in a crate.
+664	VFEPD_DevilstrandCrate.label	devilstrand crate
+665	VFEPD_NutrientDispenser.description	A nutrient solution dispenser used to process and convert nutrient ointments into nutrient solutions, and then transport nutrient solutions for hydroponic cultivation through a pipeline system. Inactive.
+666	VFEPD_NutrientDispenser.label	nutrient solution dispenser
+667	VFEPD_NutrientPipes.description	Steel nutrient pipes. These do not transport anything.
+668	VFEPD_NutrientPipes.label	nutrient pipe
+669	VFEPD_NutrientSolutionCrate.description	Fake boxes of nutrient solution stacked in a crate.
+670	VFEPD_NutrientSolutionCrate.label	nutrient solution crate
+671	VFEPD_NutrientSolutionFermenter.description	A nutrient solution fermenter used to process a series of raw food or fertilizers in a fermentation tank and separate them to obtain nutrient solution. Inactive.
+672	VFEPD_NutrientSolutionFermenter.label	nutrient solution fermenter
+673	VFEPD_NutrientSolutionStorageTank.description	Nutrient solution storage tanks. Inactive.
+674	VFEPD_NutrientSolutionStorageTank.label	nutrient solution storage tank
+675	VFEPD_SurvivalNutrientPackCrateA.description	Fake boxes of survival nutrient paste packs stacked in a crate.
+676	VFEPD_SurvivalNutrientPackCrateA.label	survival nutrient pack crate
+677	VFEPD_SurvivalNutrientPackCrateB.description	Fake boxes of survival nutrient paste packs stacked in a crate.
+678	VFEPD_SurvivalNutrientPackCrateB.label	survival nutrient pack crate
+679	VFEPD_Crosstie.label	crosstie
+680	VFEPD_PickAxe.label	pickaxe
+681	VFEPD_Shovel.label	shovel
+682	VFEPD_AncientBedTwo.label	ancient bed
+683	VFEPD_AncientToyBox.description	An ancient toy box.
+684	VFEPD_AncientToyBox.label	ancient toy box
+685	VFEPD_WheeledBed.label	wheeled bed
+686	VFEPD_AM_ADI.label	ADI
+687	VFEPD_AM_AllowableTurn.label	AllowableTurn
+688	VFEPD_AM_Arrow.label	Arrow
+689	VFEPD_AM_AtriumA.label	atrium
+690	VFEPD_AM_AtriumB.label	atrium
+691	VFEPD_AM_AtriumC.label	atrium
+692	VFEPD_AM_AtriumCorridorEast.label	atrium
+693	VFEPD_AM_AtriumCorridorNorth.label	atrium
+694	VFEPD_AM_BigCase_Open_Decoration.label	Big case
+695	VFEPD_AM_Bishop.label	Bishop
+696	VFEPD_AM_BriefCase_SalvagePoint.label	briefcase
+697	VFEPD_AM_BusStop.label	bus stop
+698	VFEPD_AM_CardboardBox.label	cardboard box
+699	VFEPD_AM_CardboardBox_Impassable.label	cardboard box
+700	VFEPD_AM_Cone.label	cone
+701	VFEPD_AM_Crown.label	Crown
+702	VFEPD_AM_D2A.label	D2
+703	VFEPD_AM_DK.label	DK
+704	VFEPD_AM_Freezer.label	freezer
+705	VFEPD_AM_HG.label	HG
+706	VFEPD_AM_Knight.label	Knight
+707	VFEPD_AM_LBT.label	LBT
+708	VFEPD_AM_LBT_Decoration.label	LBT
+709	VFEPD_AM_MBSS.label	MBSS
+710	VFEPD_AM_MBSS_Decoration.label	MBSS
+711	VFEPD_AM_MallPew.label	mall pew
+712	VFEPD_AM_OilDrum.label	oil drum
+713	VFEPD_AM_OldFreezer_Decoration.label	Old freezer
+714	VFEPD_AM_PaperBox_A.label	Cardboard box
+715	VFEPD_AM_PaperBox_B.label	Cardboard box
+716	VFEPD_AM_PaperBox_C.label	Cardboard box
+717	VFEPD_AM_ParterreA.label	parterre
+718	VFEPD_AM_ParterreB.label	parterre
+719	VFEPD_AM_ParterreC.label	parterre
+720	VFEPD_AM_ParterreD_East.label	parterre
+721	VFEPD_AM_ParterreD_north.label	parterre
+722	VFEPD_AM_Pawn.label	Pawn
+723	VFEPD_AM_Queen.label	Queen
+724	VFEPD_AM_RFC.label	RFC
+725	VFEPD_AM_Refrigerator.label	refrigerator
+726	VFEPD_AM_RefrigeratorEmpty.label	refrigerator
+727	VFEPD_AM_Rook.label	Rook
+728	VFEPD_AM_SICC_SalvagePoint.label	SICC
+729	VFEPD_AM_Scav.label	scav bag
+730	VFEPD_AM_Scav_Decoration.label	Scav bag
+731	VFEPD_AM_SportsBag.label	sports bag
+732	VFEPD_AM_SportsBag_Decoration.label	Sports bag
+733	VFEPD_AM_THICC.label	THICC
+734	VFEPD_AM_TravelBag.label	travel bag
+735	VFEPD_AM_TravelBag_Decoration.label	Travel bag
+736	VFEPD_AM_VC.label	VC
+737	VFEPD_GrayBox.label	gray box
+738	VFEPD_Noctolith.label	noctolith
+739	VFEPD_PitGate.label	pit gate
+740	VFEPD_AncientExostriderLeg.label	exostrider leg
+741	VFEPD_FilthAcid.label	acid
+742	VFEPD_Ripthorn.label	ripthorn
+743	VFEPD_Vat_BubblesEffect.label	vat bubbles
+744	VFEPD_Plant_Poppy.label	poppy
+745	VFEPD_Tent.label	tent
+746	VFEPD_Thermaebath.label	thermaebath
+747	VFEPD_Aerodrone.label	aerodrone
+748	VFEPD_Techprinter.label	techprinter
+749	VFEPD_Filth_Propaganda.label	propaganda

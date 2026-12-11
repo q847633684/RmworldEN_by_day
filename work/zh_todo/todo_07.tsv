@@ -1,0 +1,250 @@
+1750	VPEF_Plant_Strelitzia.label	strelitzia
+1751	VPEF_Plant_Tulip.label	tulip
+1752	VPE_SowFlowerZone.label	sow flowers
+1753	VPE_SowFlowerZone.verb	sow flowers
+1754	VCE_Healshroom.label	healshroom
+1755	VCE_Tinctshroom.label	tinctshroom
+1756	VCE_RawOats.label	oats
+1757	VCE_Oats.label	oat plant
+1758	VCE_Rye.label	rye plant
+1759	VCE_RawBlueberries.label	blueberries
+1760	VPE_Plant_Toxpuff.label	toxpuff
+1761	VPEH_Bloodfocus.label	Bloodfocus
+1762	VPEH_Bloodstorm.label	bloodstorm
+1763	VPEH_Hemodrain.label	hemodrain
+1764	VPEH_Bloodstorm.label	bloodstorm
+1765	VPEH.HemogenLetter	H
+1766	VPEP_Puppet.label	Puppet
+1767	VPEP_Subjugation.label	subjugation
+1768	VPEP_Degrade.label	degrade
+1769	VPEP_Puppeteer.label	puppeteer
+1770	VPEP_Ascension.label	ascension
+1771	VPEP_BrainCut.label	brain cut
+1772	VPEP_Degrade.label	degrade
+1773	VPEP_Puppet.label	puppet
+1774	VPEP_Subjugation.label	subjugation
+1775	VQEA_Invisibility.label	invisibility
+1776	VQEA_Levitation.label	levitation
+1777	VQEA_Bulwark.label	bulwark
+1778	VQEA_Enormous.label	enormous
+1779	VQEA_Invisibility.label	invisibility
+1780	VQEA_Levitation.label	levitation
+1781	VQEA_Woundless.label	woundless
+1782	VQEA_Splicefiend.label	splicefiend
+1783	VQEA_Splicehulk.label	splicehulk
+1784	VQEA_Spliceling.label	spliceling
+1785	VQEA_Splicetoot.label	splicetoot
+1786	VQEA_Prowess.label	prowess
+1787	VQE_IceCrawler.label	ice crawler
+1788	VQE_Megamidge.label	megamidge
+1789	VQE_CryptoCut.label	crypto cut
+1790	VQE_CryptoforgeQuestChain.label	The Cryptoforge
+1791	VQE_DroneWithLegs.corePart.parts.5.customLabel	left leg
+1792	VQE_DroneWithLegs.corePart.parts.6.customLabel	right leg
+1793	VQE_DroneWithSingleWheel.corePart.parts.5.customLabel	wheel
+1794	VQE_DroneWithSingleWheel.label	drone
+1795	VQE_DroneWithTreads.label	drone
+1796	VQE_DroneWithWheels.label	drone
+1797	VQE_DroneAntenna.label	antenna
+1798	VQE_DroneChassis.label	chassis
+1799	VQE_DroneCoreBodyPart.label	core
+1800	VQE_DroneLeg.label	leg
+1801	VQE_DroneRotor.label	rotor
+1802	VQE_DroneShell.label	shell
+1803	VQE_DroneTreads.label	tread
+1804	VQE_DroneWheel.label	wheel
+1805	VQE_SpikedShellAttackTool.labelShort	spike
+1806	VQE_Overclock.label	overclocked
+1807	VQE_SensorLag.label	sensor lag
+1808	VQE_GotoPatrolDest.reportString	patrolling.
+1809	VQE_Drones.label	Drones
+1810	VQE_Desync.label	desync
+1811	VQE_Hardcrash.label	hardcrash
+1812	VQE_Indexing.label	indexing
+1813	VQE_Killswitch.label	killswitch
+1814	VQE_Overclock.label	overclock
+1815	VQE_Reboot.label	rebooting
+1816	VQE_SelfDecommission.label	self-decommission
+1817	VQE_SensorLag.label	sensor lag
+1818	VQE_Lifespan.label	lifespan
+1819	VQE_Draft.label	Draft
+1820	VQE_Lifespan.label	Lifespan
+1821	VQE_Standby.label	Standby
+1822	VQE_Protolancer.label	protolancer
+1823	VQE_Protolancer.labelPlural	protolancers
+1824	VQE_Dronetech.label	dronetech
+1825	VQE_Protolancer.label	protolancer
+1826	VQE_Gun_DroneTurret.tools.0.label	barrel
+1827	VQE_Gun_Lance.label	lance
+1828	VQE_Gun_Lance.tools.0.label	barrel
+1829	VQE_Gun_Rattlegun.label	rattlegun
+1830	VQE_Gun_Rattlegun.tools.0.label	barrel
+1831	VQE_Gun_StingrayCannon.tools.0.label	barrel
+1832	VQE_Gun_Stubgun.label	stubgun
+1833	VQE_Gun_Stubgun.tools.0.label	barrel
+1834	VQE_ReactivateDrone.gerund	reactivating
+1835	VQE_ReactivateDrone.verb	reactivate
+1836	VQE_RepairDrone.gerund	repairing
+1837	VQE_RepairDrone.verb	repair
+1838	VQE_ShutdownDrone.verb	shutdown
+1839	VQE_DroneGrowerHarvest.gerund	harvesting
+1840	VQE_DroneGrowerHarvest.verb	harvest
+1841	VQE_DroneGrowerSow.gerund	sowing
+1842	VQE_DroneGrowerSow.label	sow crops
+1843	VQE_DroneGrowerSow.verb	sow
+1844	VQED_Reset	Reset
+1845	VQE_BroadcasterMode	{0} mode
+1846	VQE_EnterStandby	Stand-by
+1847	VQE_Malfunction	Malfunction
+1848	VQE_Reactivate	Reactivate
+1849	VQE_Standby	Standby
+1850	VQE_ARCGenerators.label	ARC generators
+1851	VQE_Technology.label	technology
+1852	VQE_Technophobia.label	technophobia
+1853	VQE_ARCGenerators_Abhorrent.label	abhorrent
+1854	VQE_ARCGenerators_Exalted.label	exalted
+1855	VQE_Technology_Rejected.label	rejected
+1856	VREA.ArtificialWord	Artificial
+1857	VRE_AndroidsIssue.label	androids
+1858	VRE_Androids_Despised.comps.0.description	Android
+1859	VRE_Androids_Despised.label	despised
+1860	VRE_Androids_Equal.label	equal
+1861	VRE_Androids_Respected.comps.0.description	Android
+1862	VRE_Androids_Respected.label	respected
+1863	VRE_Androids_Tools.label	tools
+1864	VRE_Androids_Despised_Opinion.stages.0.label	android
+1865	VRE_Androids_Respected_AndroidsInColony.stages.0.label	no androids
+1866	VRE_Androids_Respected_Opinion.stages.0.label	android
+1867	VREA_Transcendent.label	transcendent
+1868	VPEA_Shortskip.label	shortskip
+1869	VRE_Antibiotics.label	antibiotics
+1870	VRE_Hemophiliac.label	hemophiliac
+1871	VREH_Glidewings.label	glidewings
+1872	VRE_BlackHiveInsectoidSkin_Cosmetic.description	Carriers of this gene produce a pigment similar to that of insectoids of the Black Hive.
+1873	VRE_BlackHiveInsectoidSkin_Cosmetic.label	black hive skin
+1874	VRE_Colossal.label	colossal
+1875	VRE_Microsized.label	microsized
+1876	VRE_Colossal.label	colossal
+1877	VRE_InsectVolatile.label	volatile
+1878	VRE_Microsized.label	microsized
+1879	VRE_PassiveInsect.label	passive
+1880	VRE_Pyrophiliac.label	pyrophilic
+1881	VRE_Morphs.label	morph: {0}
+1882	VRE_FoliageHairEve.label	eve
+1883	VRE_FoliageHairHope.label	hope
+1884	VRE_FoliageHairKathy.label	kathy
+1885	VRE_FoliageHairLeafein.label	leafein
+1886	VRE_FoliageHairOphie.label	ophie
+1887	VRE_FoliageHairPixie.label	pixie
+1888	VRE_CompanionDryad.tools.3.label	head
+1889	VRE_Gauranlenkin.label	gauranlenkin
+1890	VRE_Animakin.label	animakin
+1891	VRESaurids_Crush.label	crush
+1892	VRESaurids_Geico.label	geico
+1893	VRESaurids_Grimlock.label	grimlock
+1894	VRESaurids_Kaa.label	kaa
+1895	VRESaurids_Littlefoot.label	littlefoot
+1896	VRESaurids_Rango.label	rango
+1897	VRESaurids_Reptar.label	reptar
+1898	VRESaurids_Smaug.label	smaug
+1899	VRESaurids_Spyro.label	spyro
+1900	VRESaurids_Yoshi.label	yoshi
+1901	VRESaurids_Zilla.label	zilla
+1902	VRE_ToxAbsorption.label	tox absorption
+1903	VRE_FastMetabolism.description	This is a hidden hediff that modifies the animal's hunger depending on animal genes.
+1904	VRE_FastMetabolism.label	fast metabolism
+1905	VRE_SlowMetabolism.description	This is a hidden hediff that modifies the animal's hunger depending on animal genes.
+1906	VRE_SlowMetabolism.label	slow metabolism
+1907	VRE_VeryFastMetabolism.description	This is a hidden hediff that modifies the animal's hunger depending on animal genes.
+1908	VRE_VeryFastMetabolism.label	very fast metabolism
+1909	VRE_VerySlowMetabolism.description	This is a hidden hediff that modifies the animal's hunger depending on animal genes.
+1910	VRE_VerySlowMetabolism.label	very slow metabolism
+1911	VRE_Wild.description	This is a hidden hediff that makes the animal get tantrum mental breaks due to high wildness.
+1912	VRE_Wild.label	wild
+1913	VRE_GameteExtracted.description	This male recently underwent a gamete extraction procedure. No more gametes can be extracted until some time has passed.
+1914	VRE_GameteExtracted.label	gamete extracted
+1915	VRE_OldAge.description	A degenerative, age-related condition that slowly weakens an animal's constitution as their lifespan draws to a close.
+1916	VRE_OldAge.label	old age
+1917	VRE_OldAge.stages.0.label	early
+1918	VRE_OldAge.stages.1.label	advanced
+1919	VRE_Parasites.description	Parasitic worms in the gut. They cause vomiting. They also consume the animal’s food, which greatly increases hunger.
+1920	VRE_Parasites.label	parasites
+1921	VRE_ScariaInfection.comps.0.letterLabel	Scaria: {PAWN_nameDef}
+1922	VRE_ScariaInfection.comps.0.letterText	{PAWN_nameDef} has developed scaria and has been driven into a manhunting rage.
+1923	VRE_ScariaInfection.description	An infection caused by scaria bacterium. If not treated, the infection will eventually drive the host into a berserk rage. Animal with scaria infection needs to be put down.
+1924	VRE_ScariaInfection.label	scaria infection
+1925	VRE_ScariaInfection.labelNoun	a scaria infection
+1926	VRE_ScariaInfection.stages.0.label	minor
+1927	VRE_ScariaInfection.stages.1.label	major
+1928	VRE_ScariaInfection.stages.2.label	extreme
+1929	VRE_FleeToPen.reportString	fleeing to pen.
+1930	VRE_HerdAnimal.reportString	herding TargetA.
+1931	VRE_ImplantGamete.reportString	implanting gamete.
+1932	VRE_RefillAnimalTrough.reportString	refilling an animal trough.
+1933	VRE_UseGeneTool.reportString	using gene tool.
+1934	VRE_AlphaFighting.baseInspectLine	Mental state: Alpha fighting
+1935	VRE_AlphaFighting.label	alpha fighting
+1936	VRE_AnimalTantrum.baseInspectLine	Mental state: Animal Tantrum
+1937	VRE_AnimalTantrum.beginLetter	{0} is having an animal tantrum.\n\n[PAWN_pronoun] will smash up random furniture, items and structures.
+1938	VRE_AnimalTantrum.label	animal tantrum
+1939	VRE_AnimalTantrum.recoveryMessage	{0} is no longer having an animal tantrum.
+1940	VRE_Collie.label	collie
+1941	VRE_Collie.lifeStages.0.label	collie puppy
+1942	VRE_Collie.lifeStages.0.labelPlural	collie puppies
+1943	VRE_CowAngus.label	angus cow
+1944	VRE_CowAngus.lifeStages.0.label	angus calf
+1945	VRE_CowAngus.lifeStages.0.labelPlural	angus calves
+1946	VRE_CowDairy.label	dairy cow
+1947	VRE_CowDairy.lifeStages.0.label	dairy calf
+1948	VRE_CowDairy.lifeStages.0.labelPlural	dairy calves
+1949	VRE_CowJersey.label	jersey cow
+1950	VRE_CowJersey.lifeStages.0.label	jersey calf
+1951	VRE_CowJersey.lifeStages.0.labelPlural	jersey calves
+1952	VRE_CowWooly.label	wooly cow
+1953	VRE_CowWooly.lifeStages.0.label	wooly calf
+1954	VRE_CowWooly.lifeStages.0.labelPlural	wooly calves
+1955	VRE_CowZebu.label	zebu cow
+1956	VRE_CowZebu.lifeStages.0.label	zebu calf
+1957	VRE_CowZebu.lifeStages.0.labelPlural	zebu calves
+1958	VRE_HorseArabian.label	arabian horse
+1959	VRE_HorseArabian.labelFemale	arabian mare
+1960	VRE_HorseArabian.lifeStages.0.label	arabian foal
+1961	VRE_HorseDraft.label	draft horse
+1962	VRE_HorseDraft.labelFemale	draft mare
+1963	VRE_HorseDraft.lifeStages.0.label	draft foal
+1964	VRE_HorseKonik.label	konik horse
+1965	VRE_HorseKonik.labelFemale	konik mare
+1966	VRE_HorseKonik.lifeStages.0.label	konik foal
+1967	VRE_Mule.label	mule
+1968	VRE_DairySheep.label	dairy sheep
+1969	VRE_DairySheep.labelFemale	dairy ewe
+1970	VRE_DairySheep.labelPlural	dairy sheep
+1971	VRE_DairySheep.lifeStages.0.label	dairy lamb
+1972	VRE_DairySheep.lifeStages.0.labelPlural	dairy lambs
+1973	VRE_DorperSheep.label	dorper sheep
+1974	VRE_DorperSheep.labelFemale	dorper ewe
+1975	VRE_DorperSheep.labelPlural	dorper sheep
+1976	VRE_DorperSheep.lifeStages.0.label	dorper lamb
+1977	VRE_DorperSheep.lifeStages.0.labelPlural	dorper lambs
+1978	VRE_MerinoSheep.label	merino sheep
+1979	VRE_MerinoSheep.labelFemale	merino ewe
+1980	VRE_MerinoSheep.labelPlural	merino sheep
+1981	VRE_MerinoSheep.lifeStages.0.label	merino lamb
+1982	VRE_MerinoSheep.lifeStages.0.labelPlural	merino lambs
+1983	VRE_ShaggySheep.label	shaggy sheep
+1984	VRE_ShaggySheep.labelFemale	shaggy ewe
+1985	VRE_ShaggySheep.labelPlural	shaggy sheep
+1986	VRE_ShaggySheep.lifeStages.0.label	shaggy lamb
+1987	VRE_ShaggySheep.lifeStages.0.labelPlural	shaggy lambs
+1988	VRE_BerkshirePig.label	berkshire pig
+1989	VRE_BerkshirePig.labelFemale	berkshire sow
+1990	VRE_BerkshirePig.lifeStages.0.label	berkshire piglet
+1991	VRE_DurocPig.label	duroc pig
+1992	VRE_DurocPig.labelFemale	duroc sow
+1993	VRE_DurocPig.lifeStages.0.label	duroc piglet
+1994	VRE_IberianPig.label	iberian pig
+1995	VRE_IberianPig.labelFemale	iberian sow
+1996	VRE_IberianPig.lifeStages.0.label	iberian piglet
+1997	VRE_ExtractGamete.description	Extract animal’s gamete into a storage capsule. It can then be injected into a female animal of the same animal family to start a pregnancy.
+1998	VRE_ExtractGamete.jobString	extracting gamete from TargetA.
+1999	VRE_ExtractGamete.label	extract gamete

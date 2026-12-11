@@ -1,0 +1,250 @@
+2250	VRE_SparseWool.label	sparse wool
+2251	VRE_StuntedLitters.description	Carrier of this gene cannot produce more than one offspring at a time, and has a notable chance for stillbirths.
+2252	VRE_StuntedLitters.label	stunted litters
+2253	VRE_SuperPackAnimal.description	Carrier of this gene possesses an extraordinary capacity for heavy transport, allowing them to carry immense loads during long caravan journeys.
+2254	VRE_SuperPackAnimal.label	super pack animal
+2255	VRE_TeemingLitters.description	Carrier of this gene produces vast numbers of offspring, significantly increasing the litter size per pregnancy.
+2256	VRE_TeemingLitters.label	teeming litters
+2257	VRE_ThickWool.description	Carrier of this gene grows a dense coat, improving the total wool yield per shearing session.
+2258	VRE_ThickWool.label	thick wool
+2259	VRE_Tidy.description	Carrier of this gene is well-groomed and clean, resulting in reduced filth generation and improved resistance to illness.
+2260	VRE_Tidy.label	tidy
+2261	VRE_Tiny.description	Carrier of this gene possesses a diminutive frame, significantly decreasing their physical size and presence.
+2262	VRE_Tiny.label	tiny
+2263	VRE_Unruly.description	Carrier of this gene is difficult to handle, showing increased wildness and a higher susceptibility to aggressive behavior.
+2264	VRE_Unruly.label	unruly
+2265	VRE_VeryFast.description	Carrier of this gene moves with incredible speed, allowing them to traverse local area rapidly and keep fast pace with caravans.
+2266	VRE_VeryFast.label	very fast
+2267	VRE_VeryFastMetabolism.description	Carrier of this gene has a ravenous metabolism, needing near-constant food intake to survive, though they process nutrition less efficiently.
+2268	VRE_VeryFastMetabolism.label	very fast metabolism
+2269	VRE_VeryFilthy.description	Carrier of this gene produces excessive amounts of filth, significantly increasing the mess in their environment and making them highly prone to illness.
+2270	VRE_VeryFilthy.label	very filthy
+2271	VRE_VerySlow.description	Carrier of this gene moves with extreme lethargy, significantly hindering their ability to travel and keep up with caravans.
+2272	VRE_VerySlow.label	very slow
+2273	VRE_VerySlowMetabolism.description	Carrier of this gene has a highly efficient metabolism, drastically reducing the frequency of hunger while optimizing nutrient intake.
+2274	VRE_VerySlowMetabolism.label	very slow metabolism
+2275	VRE_Wild.description	Carrier of this gene is feral and untamable, exhibiting high wildness and a strong tendency to turn manhunter when stressed.
+2276	VRE_Wild.label	wild
+2277	VRE_AnimalBaconYield.label	bacon yield
+2278	VRE_AnimalFilth.label	animal filth
+2279	VRE_AnimalHungerRate.label	animal hunger rate
+2280	VRE_AnimalIntelligence.label	animal intelligence
+2281	VRE_AnimalLitterSize.label	animal litter size
+2282	VRE_AnimalMeatYield.label	animal meat yield
+2283	VRE_AnimalMilkYield.label	animal milk yield
+2284	VRE_AnimalProductsYield.label	animal products yield
+2285	VRE_AnimalSize.label	animal size
+2286	VRE_AnimalSpeed.label	animal speed
+2287	VRE_AnimalVitality.label	animal vitality
+2288	VRE_AnimalWildness.label	animal wildness
+2289	VRE_AnimalWoolYield.label	animal wool yield
+2290	VRE_EggYield.label	egg yield
+2291	VRE_Fertility.label	fertility
+2292	VRE_PackCapacity.label	pack capacity
+2293	VRE_Bison.description	A massive and resilient bovine breed, naturally adapted to harsh environments and valued for its sheer size and resource yield.
+2294	VRE_Bison.label	bison
+2295	VRE_Cow.description	The baseliner cow is a large domesticated ungulate that has been selectively bred over millennia to serve as a versatile source of milk, meat, and leather.
+2296	VRE_Cow.label	cow
+2297	VRE_CowAngus.description	A specialized beef breed prized for its superior meat quality and hardy nature, Angus is an efficient choice for ranchers seeking to maximize beef production.
+2298	VRE_CowAngus.label	angus
+2299	VRE_CowDairy.description	A highly specialized breed optimized for consistent and high-volume milk production.
+2300	VRE_CowDairy.label	dairy cow
+2301	VRE_CowJersey.description	A compact dairy breed optimized for efficient, high-quality milk production.
+2302	VRE_CowJersey.label	jersey cow
+2303	VRE_CowWooly.description	A specialized breed optimized for consistent wool production, perfect for textile-focused ranches.
+2304	VRE_CowWooly.label	wooly cow
+2305	VRE_CowZebu.description	A hardy, spirited breed adapted to hot climates, known for their wild temperament and heat tolerance.
+2306	VRE_CowZebu.label	zebu cow
+2307	VRE_Muffalo.description	A large, hardy, blue-furred herd animal optimized for cold environments and heavy transport.
+2308	VRE_Muffalo.label	muffalo
+2309	VRE_Yak.description	A robust, cold-adapted breed known for its hardiness, useful as both a pack animal and a source of dairy in harsh environments.
+2310	VRE_Yak.label	yak
+2311	VRE_Donkey.description	The baseliner donkey which is a working beast built for rough terrain and arid climates. Though slower and smaller than a horse, its low metabolism, calm temperament, and natural resilience make it an efficient, low-maintenance beast of burden.
+2312	VRE_Donkey.label	donkey
+2313	VRE_Horse.description	The baseliner horse is a large herbivore with a long mane and short coat. It’s an excellent pack animal, but requires some upkeep.
+2314	VRE_Horse.label	horse
+2315	VRE_HorseArabian.description	A desert-adapted equine breed prized for swiftness, intelligence, and unmatched endurance. Its high speed requires a faster metabolism to fuel.
+2316	VRE_HorseArabian.label	arabian horse
+2317	VRE_HorseDraft.description	A powerful, heavy-set equine feratype engineered for heavy transport and work. It features the largest physical frame and highest pack capacity of all horse breeds, offset by slow movement and high feed consumption.
+2318	VRE_HorseDraft.label	draft horse
+2319	VRE_HorseKonik.description	A compact, remarkably hardy horse breed known for its primitive resilience, exceptional disease resistance, and ability to thrive on minimal forage in harsh conditions.
+2320	VRE_HorseKonik.label	konik horse
+2321	VRE_Mule.description	An infertile hybrid between an equine and an ass. It possesses remarkable stamina, high disease resistance, and hybrid vigor, making it an exceptionally reliable pack beast.
+2322	VRE_Mule.label	mule
+2323	VRE_Alpaca.description	A medium-sized ungulate closely related to the llama, the alpaca is usually raised for its remarkably soft and insulating wool.
+2324	VRE_Alpaca.label	alpaca
+2325	VRE_Boomalope.description	Engineered for chemicals production, the boomalope grows a large sac of volatile chemicals on its back.
+2326	VRE_Boomalope.label	boomalope
+2327	VRE_Cassowary.description	A large flightless bird with brightly-colored feathers.
+2328	VRE_Cassowary.label	cassowary
+2329	VRE_Chicken.description	The most traditional farm bird, the chicken is raised for its eggs and meat.
+2330	VRE_Chicken.label	chicken
+2331	VRE_Dromedary.description	A large land mammal adapted to arid environments. Domesticated since ancient times, its leather is exceptionally good at insulating against the desert heat, and its milk is quite nourishing.
+2332	VRE_Dromedary.label	dromedary
+2333	VRE_Duck.description	A very common type of farm bird, also appearing in the wild, the duck is raised for its delicious meat.
+2334	VRE_Duck.label	duck
+2335	VRE_Emu.description	A large, flightless bird with long legs and a curious, adaptable nature, but a notorious bad attitude.
+2336	VRE_Emu.label	emu
+2337	VRE_Goat.description	Naturally curious about the world, goats are among the friendliest domesticated creature bred by mankind.
+2338	VRE_Goat.label	goat
+2339	VRE_Goose.description	A domesticated bird kept by humans as poultry for their eggs and meat.
+2340	VRE_Goose.label	goose
+2341	VRE_Ostrich.description	The largest unmodified bird species, ostriches are known for their fast run, huge eggs, and powerful kick.
+2342	VRE_Ostrich.label	ostrich
+2343	VRE_Turkey.description	A short, fat, flightless bird known for its hilarious 'gobbling' call. It has been long domesticated, but also lives in the wild.
+2344	VRE_Turkey.label	turkey
+2345	VRE_BerkshirePig.description	The Berkshire is a luxury animal. It features a ravenous metabolism needed to build its signature fat marbling, resulting in an unmatched bacon yield. Kept as a prized heritage breed, it is remarkably clean and compliant, though it moves slowly and produces scant litters.
+2346	VRE_BerkshirePig.label	berkshire pig
+2347	VRE_DurocPig.description	The Duroc is an agricultural heavyweight. Bred for resilience and rapid muscle growth, this pig eats voraciously to support its large frame and excellent meat yield, though it generates more filth than average.
+2348	VRE_DurocPig.label	duroc pig
+2349	VRE_IberianPig.description	The Iberian pig is an excellent forager with a slightly untamed streak, requiring minimal upkeep at the cost of smaller litters.
+2350	VRE_IberianPig.label	iberian pig
+2351	VRE_Pig.description	The baseliner pig is a sturdy, omnivorous farm animal known for its adaptability and efficiency as a meat source.
+2352	VRE_Pig.label	pig
+2353	VRE_WildPig.description	The wild boar is a fast, highly feral ancestor of the domestic pig. Adapted for survival with a highly efficient metabolism and perfect vitality, it is an incredibly tough animal.
+2354	VRE_WildPig.label	wild pig
+2355	VRE_DairySheep.description	The dairy sheep is a large domestic herbivore optimized for milk production. While it provides an abundant supply of milk and a standard yield of wool, its specialized breeding has compromised its vitality, leaving it somewhat frail and requiring a steady diet to fuel its fast metabolism.
+2356	VRE_DairySheep.label	dairy sheep
+2357	VRE_DorperSheep.description	The dorper sheep is a heavy-set hair sheep specialized for maximum meat yield. Its dense muscle mass requires a rapid metabolism to sustain, and its bulky frame makes it slightly slower than a baseline sheep. It does not produce wool.
+2358	VRE_DorperSheep.label	dorper sheep
+2359	VRE_MerinoSheep.description	The merino sheep is a highly specialized breed of domesticated herbivore. Bred selectively over generations for maximum fleece production, it sacrifices muscle mass, speed, and vitality to support its luxuriant wool growth, becoming completely docile in the process.
+2360	VRE_MerinoSheep.label	merino sheep
+2361	VRE_ShaggySheep.description	A large, bulky species of sheep with a dirt-gathering dreadlocked fleece. It sacrifices speed and cleanliness to yield a sparse but highly durable rough wool and abundant meat.
+2362	VRE_ShaggySheep.label	shaggy sheep
+2363	VRE_Sheep.description	The baseliner sheep is a relatively small domesticated herbivore, usually with yellowish wool and medium sized horns.
+2364	VRE_Sheep.label	sheep
+2365	VRE_Alpaca.description	A domesticated species of camelid with dense, luxurious wool and a surprisingly stubborn temperament.
+2366	VRE_Alpaca.label	alpacas
+2367	VRE_Boomalope.description	Strange, fire-prone livestock descended from engineered animals, selectively bred for their volatile biology and unusual adaptations.
+2368	VRE_Boomalope.label	boomalopes
+2369	VRE_Bovines.description	Descended from the great bovines of Old Earth, this family encompasses hardy grazing animals bred for meat, milk, labor, and other useful traits.
+2370	VRE_Bovines.label	cows
+2371	VRE_Camels.description	Hardy pack animals adapted to harsh, arid environments, capable of carrying heavy loads over long distances.
+2372	VRE_Camels.label	camels
+2373	VRE_Cassowary.description	Large, flightless birds with powerful legs and a dangerous, dagger-like claw.
+2374	VRE_Cassowary.label	cassowaries
+2375	VRE_Chickens.description	Common domesticated birds prized for their eggs, meat, and easygoing nature.
+2376	VRE_Chickens.label	chickens
+2377	VRE_Ducks.description	Domesticated waterfowl valued for their eggs, meat, and hardy nature.
+2378	VRE_Ducks.label	ducks
+2379	VRE_Emus.description	Large, flightless birds with long legs and a curious, adaptable nature, but a notorious bad attitude.
+2380	VRE_Emus.label	emus
+2381	VRE_Goats.description	Hardy, domesticated mammals valued for their milk, their ability to digest tough foliage and a remarkable climbing ability.
+2382	VRE_Goats.label	goats
+2383	VRE_Goose.description	Hardy, territorial birds known for their loud honking and aggressive defense of their flock.
+2384	VRE_Goose.label	geese
+2385	VRE_Horses.description	A family of hardy, hoofed animals valued for their strength, speed, and endurance, serving as reliable mounts and beasts of burden.
+2386	VRE_Horses.label	horses
+2387	VRE_MegaChickens.description	Unusual royal farm birds raised by spoiled royalty as a pet project. These birds simply never stop growing.
+2388	VRE_MegaChickens.label	megachickens
+2389	VRE_Ostriches.description	Large, flightless birds prized for their speed, hardiness, and enormous eggs.
+2390	VRE_Ostriches.label	ostriches
+2391	VRE_Ovines.description	Herding animals traditionally valued for their fiber and meat, selectively bred into breeds ranging from hardy pasture grazers to specialized producers.
+2392	VRE_Ovines.label	sheep
+2393	VRE_Peacocks.description	Striking birds prized for their colorful plumage and magnificent tail feathers.
+2394	VRE_Peacocks.label	peacocks
+2395	VRE_Quail.description	Small, hardy birds valued for their eggs, meat, and prolific breeding.
+2396	VRE_Quail.label	quails
+2397	VRE_Suines.description	Versatile omnivores prized for their rapid growth and efficient conversion of food into meat, with numerous breeds adapted to different forms of husbandry.
+2398	VRE_Suines.label	pigs
+2399	VRE_Swan.description	Graceful waterfowl known for their striking plumage, long necks, and strong pair bonds.
+2400	VRE_Swan.label	swans
+2401	VRE_Turkey.description	Large, hardy birds that forage in groups and use their imposing size to intimidate potential threats.
+2402	VRE_Turkey.label	turkeys
+2403	VRE_OptionalFeatures_Ranching.description	VE Framework optional features for Vanilla Ranching Expanded
+2404	VRE_OptionalFeatures_Ranching.label	Vanilla Ranching Expanded
+2405	VRE_RefillAnimalTrough.gerund	refilling
+2406	VRE_RefillAnimalTrough.verb	refill
+2407	VRE_Alpha	alpha
+2408	VRE_AlphaFighting	{0} and {1} are fighting for the alpha title.
+2409	VRE_AlreadyPregnant	Pregnant animals can’t be selected for gamete implantation
+2410	VRE_AnimalDisease	Animal disease: {0}
+2411	VRE_AnimalDiseaseDesc	{0} has acquired an animal disease, {1}. They should be treated as soon as possible.
+2412	VRE_AnimalDiseases	Animal illnesses
+2413	VRE_AnimalDiseasesDesc	Animals affected: {0}. They should be treated as soon as possible.
+2414	VRE_CantApply	Can't apply animal gene "{0}" to {1}
+2415	VRE_DifferentFeratype	Only animals of the same family as the sire of the gamete can be selected
+2416	VRE_EggIntervalFactorDetails	Egg laying interval for this animal is {0} days. Adjusted by its egg interval factor this will result in {1} days instead.
+2417	VRE_EggYieldOffsetDetails	Base egg yield for this animal is {0}-{1} eggs. Adjusted by its egg yield offset this will result in {2}-{3} eggs instead. This value is capped at a minimum of 1 eggs.
+2418	VRE_MilkIntervalOffsetDetails	Base milking interval for this animal is {0} days. Adjusted by its milk interval offset this will result in {1} days instead. This value is capped at a minimum of 1 day.
+2419	VRE_MilkYieldFactorDetails	Base milk production for this animal is {0} milk. Adjusted by its milk yield factor this will result in {1} milk instead.
+2420	VRE_NotACompatibleAnimal	This animal doesn't use the Animal Genes system
+2421	VRE_NotEggLayers	Can't extract gametes from egg laying animals
+2422	VRE_NutritionToStore	Nutrition to store
+2423	VRE_OldAge	Old age: {0}
+2424	VRE_OldAgeDesc	{0} is showing signs of old age. Their time may be growing short.
+2425	VRE_OnlyFemale	Only female animals can be selected for gamete implantation
+2426	VRE_ReassignAnimalPen	Reassign animal pen
+2427	VRE_SurgeryDisableReasonGameteExtracted	gamete extracted recently
+2428	VRE_TargetNutrition	Target nutrition for this trough. Set to 0 to disable automatic refilling.
+2429	VRE_ToolGene	Animal gene in this gene tool: "{0}"
+2430	VRE_TroughDisabled	Automatic refilling disabled.
+2431	VRE_TroughNutrition	Nutrition: {0} / {1}
+2432	VRE_TroughRefilling	Refill batch remaining: {0} nutrition.
+2433	VRE_WoolIntervalFactorDetails	Base shearing interval for this animal is {0} days. Adjusted by its wool interval factor this will result in {1} days instead. This value is capped at a minimum of 1 day.
+2434	VRE_WoolYieldFactorDetails	Base wool production for this animal is {0} {1}. Adjusted by its wool yield factor this will result in {2} {1} instead.
+2435	VRE_YouNeedHelp	You need help
+2436	VRE_BestBoyEver.description	Acquire a Collie to manage your ranches
+2437	VRE_BestBoyEver.label	best boy ever
+2438	VRE_CleverGirl.description	Get a ranch animal with an advanced intelligence animal gene
+2439	VRE_CleverGirl.label	Clever girl!
+2440	VRE_ExtractGamete.description	Extract a gamete from a ranch animal
+2441	VRE_ExtractGamete.label	Gamete extraction
+2442	VRE_FullBarn.description	Get the five feratypes of bovines from this mod (Angus, Dairy, Wooly, Zebu and Jersey)
+2443	VRE_FullBarn.label	Full barn
+2444	VRE_FullPen.description	Get the four feratypes of sheep from this mod (Dairy, Merino, Dorper, and Shaggy)
+2445	VRE_FullPen.label	Full pen
+2446	VRE_FullPigsty.description	Get the three feratypes of pigs from this mod (Iberian, Berkshire, and Duroc)
+2447	VRE_FullPigsty.label	Full pigsty
+2448	VRE_FullStable.description	Get the three feratypes of horses from this mod (Arabian, Draft, and Konik)
+2449	VRE_FullStable.label	Full stable
+2450	VRE_HealthySpecimen.description	Get a ranch animal with a perfect vitality animal gene
+2451	VRE_HealthySpecimen.label	Healthy specimen
+2452	VRE_MaximumBaconry.description	Get a member of the pig feratype family that produces maximum bacon
+2453	VRE_MaximumBaconry.label	Maximum baconry
+2454	VRE_MovingLikeTheWind.description	Get a ranch animal with a very fast animal gene
+2455	VRE_MovingLikeTheWind.label	Moving like the wind
+2456	VRE_OldManCow.description	Get an animal that grows old
+2457	VRE_OldManCow.label	Old man cow
+2458	VRE_Stinky.description	Get a ranch animal with a very filthy animal gene
+2459	VRE_Stinky.label	Stinky!
+2460	VRE_Stubborn.description	Get a mule by crossbreeding a donkey and any horse
+2461	VRE_Stubborn.label	Stubborn
+2462	VRE_VanillaRanchingExpanded.label	Vanilla Ranching Expanded
+2463	VRE_Toxalope.description	A pollution-adapted cousin of the boomalope, the toxalope grows toxic pouches on its back. Unlike the boomalope, the toxalope cannot be milked.
+2464	VRE_Toxalope.label	toxalope
+2465	VRE_Muskox.description	A shaggy, cold-hardy mammal prized for its thick, protective wool and resilient nature in freezing environments.
+2466	VRE_Muskox.label	muskox
+2467	VRE_Peacock.description	Large birds with extravagant plumage. Male peacocks use their tail feathers in elaborate courtship displays.
+2468	VRE_Peacock.label	peacock
+2469	VRE_Quail.description	Small plump ground-dwelling birds with a distinctive plume.
+2470	VRE_Quail.label	quail
+2471	VRE_Swan.description	Large graceful waterfowl known for their beauty, and their surprising ferocity.
+2472	VRE_Swan.label	swan
+2473	VRE_Camel.description	A large land mammal adapted to arid environments. Domesticated since ancient times, its wool and leather are both exceptionally good at insulating against the desert heat, and its milk is quite nourishing.
+2474	VRE_Camel.label	camel
+2475	VRE_WildGoose.description	A non-domesticated grey goose. Compared to their domesticated brethren, which have been selected over thousands of years for larger size, wild geese don't lay as many eggs, and they are renowned for their aggressive temperament.
+2476	VRE_WildGoose.label	wild goose
+2477	VRE_Muskox.description	A shaggy, cold-hardy mammal prized for its thick, protective wool and resilient nature in freezing environments.
+2478	VRE_Muskox.label	muskox
+2479	VRE_Megachicken.description	The unusual royal farm bird, the megachicken is raised by spoiled royalty as a pet project. This bird simply never stops growing.
+2480	VRE_Megachicken.label	megachicken
+2481	VRE_Peacock.description	Beautiful, majestic royal birds genetically altered to be able to bestow psychic energy onto people they nuzzle.
+2482	VRE_Peacock.label	peacock
+2483	VRE_Quail.description	Royal poultry bred specifically for human consumption, quail meat is one of a kind, with a taste so succulent it turns any meal into a lavish meal.
+2484	VRE_Quail.label	quail
+2485	VRE_Swan.description	One of the largest birds capable of flying, swans are often kept by royalty due to the beautiful nests of flowers they build for themselves.
+2486	VRE_Swan.label	swan
+2487	VAEWaste_Wasteffalo.description	The wastefallo is a massive, heavily mutated descendant of the muffalo. While its unstable genetic code grants it a huge frame and perfect immunity to toxic environments, it also renders the beast highly aggressive, difficult to tame, and incredibly filthy as it sheds irradiated dander.
+2488	VAEWaste_Wasteffalo.label	wasteffalo
+2489	VSIE_Funeral.label	funeral
+2490	VSIE_Skygazing.label	skygazing
+2491	Frenzy_Go.label	go frenzy
+2492	VSEWW_Regenerator.label	regenerator
+2493	VSEWW_Boom.label	Boom!
+2494	VSEWW_Regenerators.label	Regenerators
+2495	VESWW.Item	{0} {1}
+2496	VESWW.Pawn	{0} {1}
+2497	VESWW.Allied	allied
+2498	VESWW.Hostile	hostile
+2499	VESWW.Neutral	neutral
