@@ -1,0 +1,22 @@
+---
+description: RimWorld translation XML editing red lines (placeholders, tags, RulePack, encoding). Applies automatically when editing Languages XML.
+globs: **/Languages/**/*.xml
+alwaysApply: false
+---
+
+# RimWorld translation XML — red lines
+
+When editing any `Languages/**/*.xml` file in a RimWorld translation pack:
+
+- **Placeholders**
+  - `{PAWN_nameDef}` stays inside `{}` (TraitDef, Keyed). `[PAWN_nameDef]` stays inside `[]` (BackstoryDef, RulePackDef, QuestScriptDef). Never swap them.
+  - Never add or drop `{0}`, `{1}` …
+- **Conditions**: inside `{PAWN_gender ? 他 : 她}` use ASCII `?` and `:`.
+- **Tags**: `<color=#...>` and `</color>` must be paired.
+- **Newlines**: write `\n`, never `/n`.
+- **RulePack**: in `left(cond)->right` (XML `-&gt;`), keep the left key and `(conditions)` untouched; translate only meaningful right-side words.
+- **Forbidden junk**: never leave `文本.todo`, `已废弃`, or half-translated mixed-language sentences.
+- **Encoding**: keep the existing UTF-8 BOM and line endings (CRLF or LF) of the file.
+- **Escaping**: a bare `&` must be `&amp;`; literal `<` and `>` in text must be escaped.
+- **Verify after editing**: `python cli.py check --root "<pack_root>" --recursive --json` must report `ok: true`.
+- Prefer the CLI (`apply-tsv`, `glossary`) over hand edits; hand edits are allowed only for a single known-safe line.

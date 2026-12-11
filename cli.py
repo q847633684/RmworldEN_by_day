@@ -451,8 +451,8 @@ def cmd_scan_untranslated(args: argparse.Namespace) -> int:
 
 
 def cmd_apply_tsv(args: argparse.Namespace) -> int:
-    """把 zh_*.tsv 回写到汉化包 XML（默认 dry-run，加 --apply 才写入）。"""
-    from batch.untranslated import apply_translations
+    """把 zh_*.tsv 回写到汉化包 XML（默认 dry-run，加 --apply 才写入；--report 输出 Markdown 报告）。"""
+    from batch.untranslated import apply_translations, render_markdown_report
 
     err = _require_dir(args.work_dir, "工作目录") or _require_dir(args.root, "汉化包根目录")
     if err:
@@ -463,17 +463,127 @@ def cmd_apply_tsv(args: argparse.Namespace) -> int:
     result = _call(
         args, apply_translations, args.work_dir, args.root, apply=args.apply, strict=args.strict
     )
-    payload = {"command": "apply-tsv", "root": args.root, "work_dir": args.work_dir, **result}
+    changes = result.pop("changes", [])
+    report_path = None
+    if args.report:
+        report_path = Path(args.report)
+        report_path.parent.mkdir(parents=True, exist_ok=True)
+        report_path.write_text(
+            render_markdown_report({**result, "changes": changes}), encoding="utf-8"
+        )
+
+    payload = {
+        "command": "apply-tsv",
+        "root": args.root,
+        "work_dir": args.work_dir,
+        "change_count": len(changes),
+        "report": str(report_path) if report_path else None,
+        **result,
+    }
     s = result["stats"]
     lines = [
-        f"{'写入' if args.apply else '预检(dry-run)'}：更新 {s['changed']} 条，涉及 {s['files_changed']} 个文件",
+        f"{'写入' if args.apply else '预检(dry-run)'}：更新 {s['changed']} 条，涉及 {s['files_changed']} 个文件，"
+        f"实际写入 {result['written_files']} 个",
         f"跳过：原文相同 {s['identity']}，已是该译文 {s['already_applied']}，"
         f"保留已有中文 {s['kept_existing']}，无译文 {s['no_translation']}；"
         f"不匹配 {result['mismatch_count']}，红线告警 {result['lint_error_count']}",
     ]
+    if result.get("blocked_reason"):
+        lines.append(f"阻断: {result['blocked_reason']}")
     if result["backup_dir"]:
         lines.append(f"备份: {result['backup_dir']}")
+    if report_path:
+        lines.append(f"报告: {report_path}")
     return _emit(args, payload, lines)
+
+
+def cmd_restore(args: argparse.Namespace) -> int:
+    """从 apply-tsv 生成的备份还原 XML（默认 dry-run，--apply 才覆盖）。"""
+    from batch.untranslated import restore_backup
+
+    err = _require_dir(args.work_dir, "工作目录") or _require_dir(args.root, "汉化包根目录")
+    if err:
+        return _fail(args, err, "restore")
+    result = _call(
+        args, restore_backup, args.work_dir, args.root, backup_dir=args.backup_dir, apply=args.apply
+    )
+    if not result.get("ok"):
+        return _fail(args, result.get("error", "还原失败"), "restore")
+    payload = {"command": "restore", "root": args.root, **result}
+    lines = [
+        f"{'还原' if args.apply else '预览(dry-run)'}：备份 {result['backup_dir']}，"
+        f"共 {result['file_count']} 个文件，已还原 {result['restored']} 个"
+    ]
+    return _emit(args, payload, lines)
+
+
+def cmd_doctor(args: argparse.Namespace) -> int:
+    """环境自检：Python 依赖、配置、术语表、Java/Maven、翻译器 jar 等。"""
+    from batch.doctor import run_doctor
+
+    report = _call(args, run_doctor)
+    payload = {"command": "doctor", **report}
+    lines = [f"[{c['status']}] {c['name']}: {c['detail']}" for c in report["checks"]]
+    lines.append(f"结果：fail {report['fail_count']}，warn {report['warn_count']}")
+    return _emit(args, payload, lines)
+
+
+def cmd_translate(args: argparse.Namespace) -> int:
+    """机器翻译 CSV（占位符保护 → 翻译 → 恢复）。依赖 Java 翻译器 / 阿里云 / 配置中的 API。"""
+    from translate.unified_translator import UnifiedTranslator
+
+    csv_path = Path(args.csv)
+    if not csv_path.is_file():
+        return _fail(args, f"CSV 文件不存在: {args.csv}", "translate")
+    out = args.out or None
+    try:
+        ok = _call(args, UnifiedTranslator().translate_csv, str(csv_path), out, translator_type=args.engine)
+    except Exception as e:  # pylint: disable=broad-except
+        return _fail(args, f"翻译失败: {type(e).__name__}: {e}", "translate")
+    payload = {
+        "ok": bool(ok),
+        "command": "translate",
+        "csv": str(csv_path),
+        "output": out,
+        "engine": args.engine,
+    }
+    if not ok:
+        payload["error"] = "翻译未成功完成，详见日志"
+    return _emit(args, payload, ["翻译完成" if ok else "翻译失败，详见日志"])
+
+
+def cmd_restore_placeholders(args: argparse.Namespace) -> int:
+    """恢复 CSV 翻译列中的占位符（如 (PH_1) → 原始文本）。"""
+    from translate.core.placeholders import PlaceholderManager
+
+    csv_path = Path(args.csv)
+    if not csv_path.is_file():
+        return _fail(args, f"CSV 文件不存在: {args.csv}", "restore-placeholders")
+    ok, count = _call(args, PlaceholderManager().restore_csv_translated_column, str(csv_path))
+    payload = {
+        "ok": bool(ok),
+        "command": "restore-placeholders",
+        "csv": str(csv_path),
+        "restored_count": count if ok else 0,
+    }
+    if not ok:
+        payload["error"] = "恢复失败：请确认 CSV 含 key / text / translated 列"
+    return _emit(args, payload, [f"占位符已恢复，共 {count} 条" if ok else "恢复失败"])
+
+
+def cmd_repair(args: argparse.Namespace) -> int:
+    """修补 Keyed / DefInjected 中的异常译文（默认用 Google 重译，需 deep-translator）。"""
+    from repair_translation.repair import scan_and_repair_folder
+
+    err = _require_dir(args.folder, "目录")
+    if err:
+        return _fail(args, err, "repair")
+    try:
+        fixed = _call(args, scan_and_repair_folder, args.folder, None, args.language)
+    except Exception as e:  # pylint: disable=broad-except
+        return _fail(args, f"修补失败: {type(e).__name__}: {e}", "repair")
+    payload = {"ok": True, "command": "repair", "folder": args.folder, "fixed_count": fixed}
+    return _emit(args, payload, [f"修补完成，共修复 {fixed} 条"])
 
 
 def cmd_glossary(args: argparse.Namespace) -> int:
@@ -565,6 +675,21 @@ def cmd_glossary(args: argparse.Namespace) -> int:
         if not removed:
             payload["error"] = "自定义表中没有该英文术语"
         return _emit(args, payload, ["已删除" if removed else "未找到"])
+
+    if action == "audit":
+        from glossary.audit import audit_glossary
+
+        result = _call(args, audit_glossary, work_dir=args.work_dir)
+        payload = {"command": "glossary", "action": "audit", **result}
+        lines = [
+            f"自定义 {result['custom_count']} 条；与基础词典冲突 {result['custom_vs_base_count']} 条；"
+            f"自身禁用词冲突 {result['self_forbidden_count']} 条"
+        ]
+        if "work_violation_count" in result:
+            lines.append(
+                f"工作目录检查 {result.get('work_checked_items', 0)} 条，违规 {result['work_violation_count']} 条"
+            )
+        return _emit(args, payload, lines)
 
     if action == "import":
         err = None if Path(args.tsv).is_file() else f"TSV 文件不存在: {args.tsv}"
@@ -679,7 +804,38 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--root", required=True, help="汉化包根目录（与 scan 时一致）")
     p.add_argument("--apply", action="store_true", help="真正写入 XML；不加则只预检")
     p.add_argument("--strict", action="store_true", help="红线 lint 违例时阻断写入并返回 ok=false")
+    p.add_argument("--report", default=None, metavar="PATH", help="输出 Markdown 改动报告到该路径")
     p.set_defaults(func=cmd_apply_tsv)
+
+    p = sub.add_parser("restore", help="从 apply-tsv 备份还原 XML（默认 dry-run）")
+    add_common(p)
+    p.add_argument("--work-dir", required=True, help="scan-untranslated 的工作目录（其下 backup/ 存放备份）")
+    p.add_argument("--root", required=True, help="汉化包根目录")
+    p.add_argument("--backup-dir", default=None, help="指定备份目录；省略则取最新一次备份")
+    p.add_argument("--apply", action="store_true", help="真正覆盖还原；不加只预览")
+    p.set_defaults(func=cmd_restore)
+
+    p = sub.add_parser("doctor", help="环境自检（Python 依赖、配置、术语表、Java/Maven、翻译器 jar）")
+    add_common(p)
+    p.set_defaults(func=cmd_doctor)
+
+    p = sub.add_parser("translate", help="机器翻译 CSV（占位符保护→翻译→恢复）")
+    add_common(p)
+    p.add_argument("--csv", required=True, help="输入 CSV 路径")
+    p.add_argument("--out", default=None, help="输出 CSV 路径，省略则自动生成")
+    p.add_argument("--engine", default="auto", choices=["auto", "java", "python"], help="翻译器类型，默认 auto")
+    p.set_defaults(func=cmd_translate)
+
+    p = sub.add_parser("restore-placeholders", help="恢复 CSV 翻译列中的占位符")
+    add_common(p)
+    p.add_argument("--csv", required=True, help="含 key / text / translated 列的 CSV")
+    p.set_defaults(func=cmd_restore_placeholders)
+
+    p = sub.add_parser("repair", help="修补 Keyed/DefInjected 中的异常译文（Google 重译）")
+    add_common(p)
+    p.add_argument("--folder", required=True, help="模组根、语言目录或汉化包目录")
+    p.add_argument("--language", default="ChineseSimplified", help="语言目录名，默认 ChineseSimplified")
+    p.set_defaults(func=cmd_repair)
 
     p = sub.add_parser("glossary", help="术语表：查询 / 新增修正 / 删除 / 批量导入（自定义表优先）")
     gsub = p.add_subparsers(
@@ -703,6 +859,11 @@ def build_parser() -> argparse.ArgumentParser:
     g.add_argument("--zh", required=True, help="中文译法")
     g.add_argument("--context", default="", help="语境说明，如 body parts")
     g.add_argument("--note", default="", help="备注")
+    g.set_defaults(func=cmd_glossary)
+
+    g = gsub.add_parser("audit", help="术语一致性检查（自定义 vs 基础词典；可选检查翻译工作目录）")
+    add_common(g)
+    g.add_argument("--work-dir", default=None, help="可选：scan-untranslated 的工作目录，检查译文是否用了规定译名/禁用词")
     g.set_defaults(func=cmd_glossary)
 
     g = gsub.add_parser("delete", help="从自定义表删除一条术语")
