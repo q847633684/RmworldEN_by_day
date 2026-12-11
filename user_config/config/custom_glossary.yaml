@@ -1,41 +1,41 @@
 custom_terms:
   description: 用户与 AI 确认过的术语，优先级最高，覆盖基础词典
   entries:
-  - english: colonist
+  - english: Colonist
     chinese: 殖民者
-    context: RimWorld 殖民者（用户确认的统一译法）
+    context: core
     priority: high
-    note: ''
-  - english: shuttle
+    note: 禁用：棋子、典当、当铺
+  - english: Shuttle
     chinese: 穿梭机
-    context: 太空运输载具（用户确认：替代航天飞机/班车）
+    context: core
     priority: high
-    note: ''
-  - english: chemfuel
+    note: 禁用：航天飞机、班车；含客运/货运穿梭机
+  - english: Chemfuel
     chinese: 化合燃料
-    context: 燃料（用户确认：替代化学燃料）
+    context: core
     priority: high
-    note: ''
-  - english: techfriar
+    note: 禁用：化学燃料；原版官方标准译名
+  - english: Techfriar
     chinese: 科技修士
-    context: Empire 任务/称号（终审清单）
+    context: Vanilla Expanded
     priority: high
-    note: ''
-  - english: venomite
+    note: VFE Empire 许可/任务
+  - english: Venomite
     chinese: 毒液螨
-    context: VFEI2 巨型虫族生物（终审清单）
+    context: Vanilla Expanded
     priority: high
-    note: ''
+    note: VFE Insectoids 2 虫族单位
   - english: baron
     chinese: 男爵
     context: 贵族头衔（RulePack 清单）
     priority: high
     note: ''
-  - english: pawn
-    chinese: 角色
-    context: RimWorld/RJW 通用
+  - english: Pawn
+    chinese: 殖民者 / 人物
+    context: core
     priority: high
-    note: 不要译作棋子或典当
+    note: 禁用：棋子、典当、当铺；仅国际象棋道具保留「棋子」
   - english: pawns
     chinese: 角色
     context: RimWorld/RJW 通用
@@ -146,11 +146,11 @@ custom_terms:
     context: RimWorld Biotech
     priority: high
     note: Biotech 基因机制
-  - english: precept
+  - english: Precept
     chinese: 戒律
-    context: RimWorld Ideology
+    context: DLC 机制
     priority: high
-    note: ''
+    note: Ideology 标准术语
   - english: ideology
     chinese: 意识形态
     context: RimWorld Ideology
@@ -201,16 +201,16 @@ custom_terms:
     context: RJW
     priority: high
     note: ''
-  - english: archotech
-    chinese: 远古科技
-    context: RimWorld 通用
+  - english: Archotech
+    chinese: 远古科技 / 超凡科技
+    context: core
     priority: high
-    note: 不要译作超技术或拱形技术
-  - english: bionic
+    note: 禁用：阿奇特、建筑科技；视语境指代科技或造物
+  - english: Bionic
     chinese: 仿生
-    context: RimWorld 通用
+    context: 身体与植入物
     priority: high
-    note: ''
+    note: 原版标准术语
   - english: hydraulic
     chinese: 液压
     context: RJW 器官
@@ -291,3 +291,253 @@ custom_terms:
     context: RJW 互动
     priority: high
     note: ''
+  - english: Plasteel
+    chinese: 玻璃钢
+    context: core
+    priority: high
+    note: 禁用：塑料钢、塑钢；如 plasteel club → 玻璃钢棍棒
+  - english: Caravan
+    chinese: 远行队
+    context: core
+    priority: high
+    note: 禁用：大篷车、商队（混用）；玩家外出队伍统一称「远行队」
+  - english: Minor passion
+    chinese: 兴趣（小火）
+    context: core
+    priority: high
+    note: 禁用：小调激情；技能面板兴趣等级
+  - english: Major passion
+    chinese: 强烈兴趣（大火）
+    context: core
+    priority: high
+    note: 禁用：主要激情；技能面板兴趣等级
+  - english: Nuzzle
+    chinese: 亲昵依偎
+    context: core
+    priority: high
+    note: 禁用：并非{0}的主人、拱；动物亲近殖民者的互动
+  - english: Nuzzled
+    chinese: 被依偎
+    context: core
+    priority: high
+    note: 禁用：并非{0}的主人、拱；动物亲近殖民者的心情
+  - english: Court
+    chinese: 宫廷 / 朝廷
+    context: Royalty
+    priority: high
+    note: 贵族语境；禁用：球场、法庭；如帝国贵族拜访任务
+  - english: Sanity
+    chinese: 理智
+    context: Anomaly
+    priority: high
+    note: 禁用：神志（混用）；Anomaly Insanity 模块属性
+  - english: Component
+    chinese: 零部件
+    context: 材料与物品
+    priority: high
+    note: 原版标准术语
+  - english: Advanced component
+    chinese: 高级零部件
+    context: 材料与物品
+    priority: high
+    note: 原版标准术语
+  - english: Hyperweave
+    chinese: 超织物
+    context: 材料与物品
+    priority: high
+    note: 原版标准术语
+  - english: Synthread
+    chinese: 合成纤维
+    context: 材料与物品
+    priority: high
+    note: 原版标准术语
+  - english: Neutroamine
+    chinese: 中性胺
+    context: 材料与物品
+    priority: high
+    note: 原版标准术语
+  - english: Luciferium
+    chinese: 魔鬼素
+    context: 材料与物品
+    priority: high
+    note: 原版标准术语
+  - english: Bioferrite
+    chinese: 活铁
+    context: 材料与物品
+    priority: high
+    note: 原版标准术语
+  - english: Shard
+    chinese: 碎片（异常碎片）
+    context: 材料与物品
+    priority: high
+    note: 原版标准术语
+  - english: Prosthetic
+    chinese: 假体（义肢）
+    context: 身体与植入物
+    priority: high
+    note: 原版标准术语
+  - english: Xenogene
+    chinese: 异种基因
+    context: 身体与植入物
+    priority: high
+    note: Biotech 标准术语
+  - english: Endogene
+    chinese: 原生基因
+    context: 身体与植入物
+    priority: high
+    note: Biotech 标准术语
+  - english: Germline
+    chinese: 胚系基因
+    context: 身体与植入物
+    priority: high
+    note: Biotech 标准术语
+  - english: Mechanoid
+    chinese: 机械体
+    context: 生物与派系
+    priority: high
+    note: 原版标准术语
+  - english: Insectoid
+    chinese: 虫族
+    context: 生物与派系
+    priority: high
+    note: 原版标准术语
+  - english: Sanguophage
+    chinese: 血族
+    context: 生物与派系
+    priority: high
+    note: Biotech 标准术语
+  - english: Waster
+    chinese: 废土人
+    context: 生物与派系
+    priority: high
+    note: Biotech 标准术语
+  - english: Pigskin
+    chinese: 猪猡人
+    context: 生物与派系
+    priority: high
+    note: Biotech 标准术语
+  - english: Highmate
+    chinese: 优侣人
+    context: 生物与派系
+    priority: high
+    note: Biotech 标准术语
+  - english: Hussar
+    chinese: 轻骑兵
+    context: 生物与派系
+    priority: high
+    note: Biotech 标准术语
+  - english: Genie
+    chinese: 智人
+    context: 生物与派系
+    priority: high
+    note: Biotech 标准术语
+  - english: Ideoligion
+    chinese: 文化
+    context: DLC 机制
+    priority: high
+    note: Ideology 标准术语
+  - english: Meme
+    chinese: 模因
+    context: DLC 机制
+    priority: high
+    note: Ideology 标准术语
+  - english: Psycast
+    chinese: 灵能
+    context: DLC 机制
+    priority: high
+    note: Royalty 标准术语
+  - english: Psylink
+    chinese: 启灵神经
+    context: DLC 机制
+    priority: high
+    note: Royalty 标准术语
+  - english: Neural heat
+    chinese: 神经热量
+    context: DLC 机制
+    priority: high
+    note: Royalty 标准术语
+  - english: Anomaly
+    chinese: 异常
+    context: DLC 机制
+    priority: high
+    note: Anomaly 标准术语
+  - english: Entity
+    chinese: 实体
+    context: DLC 机制
+    priority: high
+    note: Anomaly 标准术语
+  - english: Void
+    chinese: 虚空
+    context: DLC 机制
+    priority: high
+    note: Anomaly 标准术语
+  - english: Gravship
+    chinese: 重力舰
+    context: DLC 机制
+    priority: high
+    note: Odyssey 标准术语
+  - english: Gravcore
+    chinese: 重力核心
+    context: DLC 机制
+    priority: high
+    note: Odyssey 标准术语
+  - english: Astrofuel
+    chinese: 星燃
+    context: DLC 机制
+    priority: high
+    note: Odyssey 标准术语
+  - english: Archon
+    chinese: 超凡种 / 执政官
+    context: Vanilla Expanded
+    priority: high
+    note: 种族名偏向「超凡种」，头衔可用「执政官」
+  - english: Lycanthrope
+    chinese: 狼人
+    context: Vanilla Expanded
+    priority: high
+    note: VRE Lycanthrope 基因类别
+  - english: Morphs
+    chinese: 变身
+    context: Vanilla Expanded
+    priority: high
+    note: VRE Lycanthrope 基因类别
+  - english: Phytokin
+    chinese: 树人种
+    context: Vanilla Expanded
+    priority: high
+    note: VRE 异种族群
+  - english: Saurid
+    chinese: 爬蜥种
+    context: Vanilla Expanded
+    priority: high
+    note: VRE 异种族群
+  - english: Fungoid
+    chinese: 菌尸种
+    context: Vanilla Expanded
+    priority: high
+    note: VRE 异种族群
+  - english: Hemosage
+    chinese: 血原祖 / 血贤者
+    context: Vanilla Expanded
+    priority: high
+    note: VPE Hemosage 灵能流派
+  - english: Deserter
+    chinese: 逃兵 / 叛逃者
+    context: Vanilla Expanded
+    priority: high
+    note: VFE Deserters
+  - english: Expertise
+    chinese: 专精
+    context: Vanilla Expanded
+    priority: high
+    note: Vanilla Skills Expanded 核心机制
+  - english: Combat points
+    chinese: 战斗点数
+    context: Vanilla Expanded
+    priority: high
+    note: Winston Waves 奖励描述
+  - english: Aerodrone
+    chinese: 飞行无人机
+    context: Vanilla Expanded
+    priority: high
+    note: 圣诞扩展等轨道空投无人机

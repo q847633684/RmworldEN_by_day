@@ -73,9 +73,12 @@ Semantics: `kept_existing` = file already holds a different Chinese translation 
    - `duplicate_keys_different_value_count > 0`: list keys + differing values and **ask user** whether to unify or keep.
    - If both `<root>/Languages` and version dirs (e.g. `1.7/`) exist: remind user to watch for duplicate load warnings in-game.
 
-## Editing XML Directly
+## Editing XML & Translation Format Red Lines
 
-- Preserve existing UTF-8 BOM and line endings (CRLF/LF).
-- RulePack rules use `-&gt;` in XML.
-- Verify after edits: `python cli.py check --root "<pack_root>" --json`.
-- Test suite: `python -m pytest -q`.
+- **Placeholders**: keep `{PAWN_nameDef}` in curly braces (TraitDef, Keyed) and `[PAWN_nameDef]` in square brackets (BackstoryDef, RulePackDef, QuestScriptDef) verbatim — NEVER swap `{}` and `[]`; never add or drop `{0}`, `{1}`.
+- **Punctuation & tags**: inside `{PAWN_gender ? 他 : 她}` use ASCII `?` and `:`; `<color=#...>` and `</color>` must close in pairs; use `\n` for newlines (never `/n`).
+- **RulePack rules**: in `left_key(cond)->right_text` (or `-&gt;` in XML), NEVER translate the left key or parenthesized conditions; translate only meaningful words on the right. Meaningless syllables for random person/deity/ancient names may stay in English.
+- **No placeholders/junk**: never output `文本.todo`, `已废弃`, or half-translated mixed English/Chinese sentences.
+- **File encoding**: preserve existing UTF-8 BOM and line endings (CRLF/LF).
+- **Verify after edits**: `python cli.py check --root "<pack_root>" --json`.
+- **Test suite**: `python -m pytest -q`.
