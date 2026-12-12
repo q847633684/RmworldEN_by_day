@@ -66,10 +66,10 @@ def test_safe_input_refused_in_noninteractive_mode():
 def test_cli_json_stdout_is_pure_json(tmp_path):
     """--json 模式 stdout 只能是 JSON，日志与提示应走 stderr"""
     root = tmp_path / "pack"
-    _write_keyed(root / "ModA" / "Languages" / "ChineseSimplified" / "Keyed" / "a.xml", {"K1": "甲"})
+    _write_keyed(root / "Languages" / "ChineseSimplified" / "Keyed" / "a.xml", {"K1": "甲"})
 
     proc = subprocess.run(
-        [sys.executable, "cli.py", "aggregate", "--root", str(root), "--check", "--json"],
+        [sys.executable, "cli.py", "check", "--root", str(root), "--json"],
         cwd=str(PROJECT_ROOT),
         capture_output=True,
         text=True,
@@ -80,13 +80,13 @@ def test_cli_json_stdout_is_pure_json(tmp_path):
     assert proc.returncode == 0, proc.stderr
     payload = json.loads(proc.stdout)
     assert payload["ok"] is True
-    assert payload["keyed_files"] == 1
-    assert payload["check"]["xml_files"] == 1
+    assert payload["xml_files"] == 1
+    assert payload["command"] == "check"
 
 
 def test_cli_missing_root_returns_error_json(tmp_path):
     proc = subprocess.run(
-        [sys.executable, "cli.py", "aggregate", "--root", str(tmp_path / "missing"), "--json"],
+        [sys.executable, "cli.py", "check", "--root", str(tmp_path / "missing"), "--json"],
         cwd=str(PROJECT_ROOT),
         capture_output=True,
         text=True,
@@ -189,7 +189,7 @@ def test_cli_migrate(tmp_path):
 
 
 def test_cli_check_zero_xml_is_false_and_recursive_finds_version_dir(tmp_path):
-    """未汇总的目录直接 check 不能假绿灯；加 --recursive 能扫描版本目录"""
+    """仅版本树有译文时，非 recursive check 不能假绿灯；加 --recursive 能扫到"""
     root = tmp_path / "pack"
     _write_keyed(root / "1.7" / "ModA" / "Languages" / "ChineseSimplified" / "Keyed" / "a.xml", {"K1": "甲"})
 
@@ -223,7 +223,7 @@ def test_cli_check_zero_xml_is_false_and_recursive_finds_version_dir(tmp_path):
 
 def test_cli_arg_error_emits_json_when_flag_present():
     proc = subprocess.run(
-        [sys.executable, "cli.py", "aggregate", "--json"],
+        [sys.executable, "cli.py", "check", "--json"],
         cwd=str(PROJECT_ROOT),
         capture_output=True,
         text=True,

@@ -111,7 +111,7 @@ def show_full_pipeline_submenu() -> Optional[str]:
     ui.print_menu_item(
         "2",
         "批量提取完整流程",
-        "Vanilla 前缀模组：批量提取+翻译+导入+汇总到根目录（根目录现有语言文件将被删除）",
+        "Vanilla 前缀模组：批量提取+翻译+导入",
         ui.Icons.BATCH,
         compact=True,
     )
@@ -147,7 +147,7 @@ def show_tools_submenu() -> Optional[str]:
         compact=True,
     )
     ui.print_menu_item("6", "语料生成", "生成英-中平行语料", ui.Icons.CORPUS, compact=True)
-    ui.print_menu_item("7", "批量操作", "批量导入、汇总到根目录", ui.Icons.BATCH, compact=True)
+    ui.print_menu_item("7", "批量操作", "批量提取、批量导入", ui.Icons.BATCH, compact=True)
     ui.print_menu_item("b", "返回主菜单", "", ui.Icons.BACK, compact=True)
     ui.print_separator()
     result = safe_input(ui.get_input_prompt("请选择", options="1-7 / b"), "b")

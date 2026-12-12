@@ -4,10 +4,10 @@ description: >-
   Operate the user's Day Translation RimWorld localization tool
   (RmworldEN_by_day) via cli.py to extract translations, import CSVs, migrate
   old translations, clean outdated keys, resolve DefInjected, check XML,
-  query/update glossary, scan/apply untranslated TSVs, and aggregate
-  ChineseSimplified XML files to a mod pack root. Use when the user mentions
-  their RimWorld translation tool, RmworldEN_by_day, extracting/importing
-  RimWorld mod translations, or aggregating/checking Chinese translations.
+  query/update glossary, scan/apply untranslated TSVs, and audit LoadFolders
+  pack layout. Use when the user mentions their RimWorld translation tool,
+  RmworldEN_by_day, extracting/importing RimWorld mod translations, or
+  checking Chinese translations.
 ---
 
 # RmworldEN_by_day (AI Quick Reference)
@@ -22,7 +22,6 @@ description: >-
 
 | Command | Required args | Optional args | Key JSON fields (`ok: bool`) |
 |---|---|---|---|
-| `aggregate` | `--root DIR` | `--versions VER ...` `--include-root` `--language LANG` `--delete-existing` `--check` | `keyed_files`, `definjected_files`, `check{...}` |
 | `check` | `--root DIR` | `--language LANG` `--recursive` / `--all` | `recursive`, `lang_dirs_checked`, `xml_files`, `warning`, `parse_errors[]`, `duplicate_keys_same_value`, `duplicate_keys_different_value_count`, `duplicate_keys_different_value[]` |
 | `import-csv` | `--root DIR` `--csv FILE` | `--language LANG` | `success`, `total`, `failed[]` |
 | `import-template` | `--csv FILE` | `--mod-dir DIR` `--language LANG` `--no-merge` | `csv`, `mod_dir`, `language` |
@@ -73,7 +72,7 @@ Rules:
 
 A pack with a root `LoadFolders.xml` loads `1.6/<mod>/...` and `1.7/<mod>/...` content roots per game version and `IfModActive`.
 
-- **Never run `aggregate` on such a pack.** A root `Languages/` copy duplicates every key and is not part of the pipeline. If one exists, `pack-audit` reports it (`root_languages_present`).
+- **Do not create a root `Languages/` copy.** It duplicates every key and is not part of the pipeline. If one exists, `pack-audit` reports it (`root_languages_present`); delete after backup.
 - **Same relative path in two co-loaded content roots** (e.g. three `Keyed/SettingsKeys.xml` under `1.6/RJW`, `1.6/privacy-please`, `1.6/rjw-quirks`): only one file wins in game. Fix with `resolve-filename-collisions` (renames to `SettingsKeys__<root-slug>.xml` inside each content root and records `collision_map.json` at the pack root). Never rename by hand.
 - **Extraction is unaffected** (English mods keep original names). **Syncing must go through `sync-to-zh-pack`**, which reads `collision_map.json` and the pack's `LoadFolders.xml` to find target folders. Do not run `extract/sync_to_zh_pack.py` with an outdated map.
 - Pipeline: `extract` → `sync-to-zh-pack` → `resolve-filename-collisions` (if `pack-audit` shows collisions) → `scan-untranslated` → `apply-tsv` → `check --recursive` + `pack-audit`.
@@ -91,7 +90,6 @@ Orphan trees: `pack-audit` lists each with `loaded_counterpart`. When it is set,
 
 ## Semantics & Edge Cases
 
-- `aggregate`: only for flat packs without `LoadFolders.xml` (returns a `warning` otherwise). Copies submod `Languages/<lang>/{Keyed,DefInjected}/*.xml` into `<root>/Languages/<lang>/`, auto-numbering collisions (`a.xml`, `a1.xml`). Safe to re-run. Without `--versions`: scans root + all version dirs. With `--versions 1.7`: scans ONLY `1.7/` unless `--include-root`.
 - `import-template`: if `--mod-dir` omitted, infers from `--csv` parent.
 - `extract`: uses batch defaults (smart data source; `merge` if output exists else `new`). Does NOT generate `LoadFolders.xml`.
 - `migrate`: default overwrites existing entries and uses scope mapping. `--only-fill-empty` keeps existing; `--flat` matches by key only.
@@ -99,8 +97,8 @@ Orphan trees: `pack-audit` lists each with `loaded_counterpart`. When it is set,
 
 ## Mandatory User Confirmations / Reports
 
-1. **Before destructive/overwrite ops** (`extract-batch`, `aggregate --delete-existing`, `import-template --no-merge`): warn user and get confirmation first.
-2. **After `aggregate --check` or `check`**:
+1. **Before destructive/overwrite ops** (`extract-batch`, `import-template --no-merge`): warn user and get confirmation first.
+2. **After `check`**:
    - `ok: false` (`parse_errors` or `xml_files == 0`): MUST report.
    - `duplicate_keys_same_value > 0`: mention count briefly.
    - `duplicate_keys_different_value_count > 0`: list keys + differing values and **ask user** whether to unify or keep.

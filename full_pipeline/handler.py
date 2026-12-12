@@ -14,7 +14,7 @@ from extract.workflow.handler import handle_extract
 from extract.batch_extract import handle_batch_vanilla_extract
 from translate.handler import handle_unified_translate
 from import_template.handler import handle_import_template
-from batch.handler import aggregate_chinese_translations_to_root, batch_import_from_csv
+from batch.handler import batch_import_from_csv
 
 
 def handle_full_pipeline():
@@ -68,11 +68,9 @@ def handle_full_pipeline():
 
 
 def handle_batch_full_pipeline():
-    """批量提取完整流程：Vanilla 前缀模组 提取→翻译→导入→汇总到根目录（根目录现有语言文件将被删除）。"""
+    """批量提取完整流程：Vanilla 前缀模组 提取→翻译→导入（译文留在各模组/版本树目录）。"""
     ui.print_header("批量提取完整流程", ui.Icons.BATCH)
-    ui.print_info(
-        "将执行：1. 批量提取 2. 翻译总 CSV 3. 批量导入 4. 汇总到根目录（删除根目录现有 Keyed/DefInjected）"
-    )
+    ui.print_info("将执行：1. 批量提取 2. 翻译总 CSV 3. 批量导入")
 
     output_base = handle_batch_vanilla_extract()
     if not output_base:
@@ -86,9 +84,7 @@ def handle_batch_full_pipeline():
         return
 
     if not confirm_action("是否立即进行机翻？"):
-        ui.print_info(
-            "已跳过翻译，可稍后手动翻译总 CSV 并运行「批量导入」「汇总到根目录」"
-        )
+        ui.print_info("已跳过翻译，可稍后手动翻译总 CSV 并运行「批量导入」")
         return
 
     translated = handle_unified_translate(
@@ -119,10 +115,4 @@ def handle_batch_full_pipeline():
     for x in failed:
         ui.print_warning(f"导入失败: {x}")
     ui.print_success(f"批量导入完成：成功 {success}/{total}")
-
-    ui.print_info("正在汇总到根目录（将删除根目录现有 Keyed/DefInjected）...")
-    k_count, d_count = aggregate_chinese_translations_to_root(
-        output_base, delete_existing=True
-    )
-    ui.print_success(f"汇总完成：Keyed {k_count} 个文件，DefInjected {d_count} 个文件")
     ui.print_success("批量提取完整流程完成！")

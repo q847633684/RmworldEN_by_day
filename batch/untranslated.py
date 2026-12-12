@@ -57,7 +57,7 @@ def _translation_xml_files(
 ) -> List[Path]:
     """
     列出 root 下 Languages/<language>/<subdir>/**/*.xml（可位于任意深度，如 1.7/模组/Mods/X/Languages/...）。
-    默认跳过 root 顶层的 Languages/（汇总后的副本，与版本目录源文件重复）。
+    默认跳过 root 顶层的 Languages/（常与版本目录源文件重复）。
     """
     result: List[Path] = []
     for xml_file in sorted(root.rglob("*.xml")):

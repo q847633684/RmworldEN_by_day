@@ -1,6 +1,6 @@
 """
 汉化包翻译校验（非交互）
-供命令行 `cli.py check` 与 `cli.py aggregate --check` 使用。
+供命令行 `cli.py check` 使用。
 
 检查项：
 - 是否存在至少一个 XML 文件（xml_files == 0 时 ok=False，避免假绿灯）

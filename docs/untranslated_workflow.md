@@ -13,7 +13,7 @@ python cli.py apply-tsv --work-dir "<工作目录>" --root "<汉化包根>" --ap
 
 ## 判定规则
 
-- 扫描范围：`<root>/**/Languages/<语言>/{DefInjected,Keyed}/**/*.xml`，**跳过根目录顶层 `Languages/`**（汇总副本，与版本目录源文件重复）。`--include-root` 可改为包含。
+- 扫描范围：`<root>/**/Languages/<语言>/{DefInjected,Keyed}/**/*.xml`，**跳过根目录顶层 `Languages/`**（常与版本目录重复）。`--include-root` 可改为包含。
 - 未翻译：单行元素 `<tag>值</tag>`，值不含中文、含英文字母、不含子元素。
 - 只处理单行元素，多行值会被跳过。
 

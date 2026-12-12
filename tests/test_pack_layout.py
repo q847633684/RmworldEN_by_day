@@ -230,6 +230,3 @@ def test_cli_pack_audit_and_resolve_json(tmp_path):
 
     code, payload = run("pack-audit", "--root", str(tmp_path), "--language", LANG)
     assert code == 1 and payload["ok"] is False
-
-    code, payload = run("aggregate", "--root", str(pack), "--language", LANG)
-    assert "warning" in payload and "LoadFolders" in payload["warning"]

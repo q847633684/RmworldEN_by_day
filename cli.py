@@ -4,10 +4,10 @@ Day Translation 非交互命令行入口（供脚本 / AI Agent 调用）
 所有参数通过命令行提供，不会调用 input()，不进入交互菜单。
 
 用法示例：
-  python cli.py aggregate --root "D:/pack" --versions 1.7 --check --json
   python cli.py import-csv --root "D:/pack" --csv "D:/pack/total_translations.csv" --json
   python cli.py extract-batch --workshop "C:/.../workshop/content/294100" --version 1.7 --output "D:/out" --workers 4 --json
   python cli.py extract --mod-dir "D:/mods/SomeMod" --output "D:/out/SomeMod" --version 1.7 --json
+  python cli.py pack-audit --root "D:/pack" --json
 
 输出：
   - 默认：人类可读文本输出到 stdout。
@@ -110,65 +110,6 @@ def _require_dir(path_str: str, label: str) -> Optional[str]:
 # ---------------------------------------------------------------------------
 # 子命令
 # ---------------------------------------------------------------------------
-
-
-def cmd_aggregate(args: argparse.Namespace) -> int:
-    """汇总各模组的中文 Keyed / DefInjected 到根目录 Languages/<中文>/。"""
-    from batch.checks import check_chinese_translations
-    from batch.handler import aggregate_chinese_translations_to_root
-
-    err = _require_dir(args.root, "汇总根目录")
-    if err:
-        return _fail(args, err, "aggregate")
-
-    # 与交互菜单语义一致：
-    # 未指定 --versions：扫描根目录 + 全部版本目录
-    # 指定 --versions：只汇总这些版本；根目录仅在 --include-root 时加入
-    if args.versions:
-        versions: Optional[List[str]] = list(args.versions)
-        include_root = args.include_root
-    else:
-        versions = None
-        include_root = True
-
-    keyed_count, def_count = _call(
-        args,
-        aggregate_chinese_translations_to_root,
-        args.root,
-        versions=versions,
-        language=args.language,
-        include_root=include_root,
-        delete_existing=args.delete_existing,
-    )
-
-    payload: Dict[str, Any] = {
-        "ok": True,
-        "command": "aggregate",
-        "root": args.root,
-        "keyed_files": keyed_count,
-        "definjected_files": def_count,
-    }
-    lines = [f"汇总完成：Keyed {keyed_count} 个文件，DefInjected {def_count} 个文件"]
-    if (Path(args.root) / "LoadFolders.xml").is_file():
-        payload["warning"] = (
-            "该目录有 LoadFolders.xml（整合包）：版本树才是加载源，根目录 Languages/ 汇总副本会与版本树重复加载。"
-            "请删除汇总产物，改用 pack-audit / resolve-filename-collisions。"
-        )
-        lines.append(f"警告: {payload['warning']}")
-
-    if args.check:
-        report = check_chinese_translations(args.root, language=args.language)
-        payload["check"] = report
-        payload["ok"] = report["ok"]
-        lines.append(f"校验：检查 {report['xml_files']} 个 XML，解析错误 {len(report['parse_errors'])} 个")
-        for item in report["parse_errors"]:
-            lines.append(f"  · 解析失败: {item['file']}: {item['error']}")
-        lines.append(
-            f"重复键：译文相同 {report['duplicate_keys_same_value']} 个，"
-            f"译文不同 {report['duplicate_keys_different_value_count']} 个（仅警告，不影响 ok）"
-        )
-
-    return _emit(args, payload, lines)
 
 
 def cmd_import_csv(args: argparse.Namespace) -> int:
@@ -837,19 +778,6 @@ def build_parser() -> argparse.ArgumentParser:
     def add_common(p: argparse.ArgumentParser) -> None:
         p.add_argument("--json", action="store_true", help="结果以 JSON 输出到 stdout")
 
-    p = sub.add_parser(
-        "aggregate",
-        help="汇总中文翻译到根目录（仅限无 LoadFolders.xml 的扁平包；整合包请勿使用）",
-    )
-    add_common(p)
-    p.add_argument("--root", required=True, help="批量导出根目录（含各模组子目录）")
-    p.add_argument("--versions", nargs="+", metavar="VER", help="只汇总这些版本目录，如 1.7 1.6；省略则汇总全部")
-    p.add_argument("--include-root", action="store_true", help="指定 --versions 时，是否同时汇总根目录")
-    p.add_argument("--language", default=None, help="语言目录名，默认取配置中的中文语言")
-    p.add_argument("--delete-existing", action="store_true", help="汇总前清空根目录现有 Keyed/DefInjected")
-    p.add_argument("--check", action="store_true", help="汇总后校验 XML 可解析性与重复键")
-    p.set_defaults(func=cmd_aggregate)
-
     p = sub.add_parser("import-csv", help="从总 CSV 按 mod 列分片导入各模组目录")
     add_common(p)
     p.add_argument("--root", required=True, help="批量导出根目录（各模组所在父目录）")
@@ -915,7 +843,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--chunk-size", type=int, default=250, help="每个 todo 分片的条数，默认 250")
     p.add_argument("--language", default=None, help="语言目录名，默认取配置中的中文语言")
     p.add_argument("--force", action="store_true", help="覆盖工作目录中已有的 all.json 与 todo 分片")
-    p.add_argument("--include-root", action="store_true", help="同时扫描根目录 Languages/（汇总副本，默认跳过）")
+    p.add_argument("--include-root", action="store_true", help="同时扫描根目录 Languages/（默认跳过，避免与版本树重复）")
     p.add_argument("--no-hints", action="store_true", help="跳过生成 hints_NN.json 术语提示文件")
     p.set_defaults(func=cmd_scan_untranslated)
 

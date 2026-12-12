@@ -3,9 +3,9 @@ name: rimworld-pack-verify
 description: >-
   Acceptance checklist after editing or applying RimWorld translations: XML
   validity, duplicate keys, version-tree coverage, glossary audit, test suite,
-  backups, and in-game duplicate-load risks. Use after apply-tsv, aggregate,
-  import, migrate, cleanup, or any manual XML edit in a translation pack, or
-  when the user asks whether the pack is ready / 验收 / 检查.
+  backups, and in-game duplicate-load risks. Use after apply-tsv, import,
+  migrate, cleanup, pack-audit/resolve/merge, or any manual XML edit in a
+  translation pack, or when the user asks whether the pack is ready / 验收 / 检查.
 ---
 
 # Pack Verification (run after any write)
@@ -19,7 +19,7 @@ Replace `<pack>` with the translation pack root.
    - `ok: false` → fix the `fail` items first.
 2. **XML validity across all version trees**: `python cli.py check --root "<pack>" --recursive --json`
    - `ok: false` with `parse_errors` → report file + error; fix or restore.
-   - `xml_files: 0` with `warning` → wrong root or not yet aggregated; say so, do not claim success.
+   - `xml_files: 0` with `warning` → wrong root or need `--recursive` for version trees; say so, do not claim success.
 3. **Duplicate keys** (same report): `duplicate_keys_different_value_count > 0` → list keys and differing values, ask the user which to keep. `duplicate_keys_same_value` → mention count only.
 4. **Pack structure** (packs with a root `LoadFolders.xml`, e.g. rjw-zh): `python cli.py pack-audit --root "<pack>" --json`
    - `missing_on_disk` → LoadFolders points to a folder that does not exist.
@@ -40,6 +40,6 @@ Replace `<pack>` with the translation pack root.
 
 ## Things not to do
 
-- Do not run `aggregate --delete-existing` or `extract-batch` as part of verification (they overwrite user work). Only with explicit confirmation.
-- Never run `aggregate` on a LoadFolders pack.
+- Do not run `extract-batch` as part of verification (it overwrites user work). Only with explicit confirmation.
+- Do not create a root `Languages/` copy on LoadFolders packs.
 - Do not use `main.py`.

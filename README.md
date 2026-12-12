@@ -9,13 +9,12 @@ Non-interactive CLI for RimWorld localization tasks. All commands live in `cli.p
 - `--json` guarantees pure JSON on `stdout` (including arg errors); progress/logs go to `stderr`.
 - Exit codes: `0` success, `1` error / check failed, `2` invalid CLI args.
 - Windows PowerShell: use `;` instead of `&&`.
-- LoadFolders packs (e.g. rjw-zh): never `aggregate`; the version tree (`1.6/`, `1.7/`) is the source of truth. Use `pack-audit`, `resolve-filename-collisions`, and `sync-to-zh-pack` (reads `collision_map.json` + `LoadFolders.xml`).
+- LoadFolders packs (e.g. rjw-zh): the version tree (`1.6/`, `1.7/`) is the source of truth. Use `pack-audit`, `resolve-filename-collisions`, and `sync-to-zh-pack` (reads `collision_map.json` + `LoadFolders.xml`). Do not create a root `Languages/` copy.
 
 ## Command Table
 
 | Command | Required | Optional | Returns (`ok` + ...) |
 |---|---|---|---|
-| `aggregate` | `--root DIR` | `--versions V ...`, `--include-root`, `--language L`, `--delete-existing`, `--check` | `keyed_files`, `definjected_files`, `check` |
 | `check` | `--root DIR` | `--language L`, `--recursive` / `--all` | `recursive`, `lang_dirs_checked`, `xml_files`, `warning`, `parse_errors`, `duplicate_keys_*` |
 | `import-csv` | `--root DIR`, `--csv FILE` | `--language L` | `success`, `total`, `failed` |
 | `import-template` | `--csv FILE` | `--mod-dir DIR`, `--language L`, `--no-merge` | `csv`, `mod_dir`, `language` |
