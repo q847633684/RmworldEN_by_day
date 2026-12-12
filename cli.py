@@ -548,6 +548,60 @@ def cmd_merge_lang_tree(args: argparse.Namespace) -> int:
     return _emit(args, payload, lines)
 
 
+def cmd_extract_to_pack(args: argparse.Namespace) -> int:
+    """按启用列表批量提取 → 备份 → 同步进整合包 → 同名文件改名（--apply-renames）→ 审计。"""
+    from extract.pack_pipeline import run_extract_to_pack
+
+    if not Path(args.modlist).is_file():
+        return _fail(args, f"启用列表不存在: {args.modlist}", "extract-to-pack")
+    err = _require_dir(args.zh_root, "汉化包根目录")
+    if err:
+        return _fail(args, err, "extract-to-pack")
+    if not (Path(args.zh_root) / "LoadFolders.xml").is_file():
+        return _fail(args, f"不是 LoadFolders 整合包: {args.zh_root}", "extract-to-pack")
+    filter_regex = None if args.filter_regex == "" else args.filter_regex
+    if args.filter_regex is None:
+        from extract.batch_extract_modlist import DEFAULT_RJW_FILTER
+
+        filter_regex = DEFAULT_RJW_FILTER
+    result = _call(
+        args, run_extract_to_pack, args.modlist, Path(args.zh_root), args.version,
+        output=Path(args.output) if args.output else None, filter_regex=filter_regex,
+        language=_language(args), apply_renames=args.apply_renames, backup=not args.no_backup,
+    )
+    if "error" in result:
+        return _fail(args, result["error"], "extract-to-pack")
+    sync, renames, summary = result["sync"], result["renames"], result["audit_summary"]
+    payload = {
+        "ok": result["ok"],
+        "command": "extract-to-pack",
+        "zh_root": args.zh_root,
+        "extract": result["extract"],
+        "backup_dir": sync["backup_dir"],
+        "synced_count": len(sync["synced"]),
+        "unmapped": sync["unmapped"],
+        "new_key_count": sync["new_key_count"],
+        "report_path": sync["report_path"],
+        "rename_mode": renames.get("mode"),
+        "rename_count": renames.get("rename_count", 0),
+        "renames": renames.get("renames", []),
+        "audit_summary": summary,
+        "orphan_lang_trees": result["audit"].get("orphan_lang_trees", []),
+    }
+    ext = result["extract"]
+    lines = [
+        f"提取：成功 {ext['success']}，失败 {len(ext['failed'])}，未找到 {len(ext['missing'])}（输出 {ext['output']}）",
+        f"同步：{len(sync['synced'])} 个模组，新增键 {sync['new_key_count']} 个；未映射 {len(sync['unmapped'])} 个",
+        f"改名（{renames.get('mode')}）：{renames.get('rename_count', 0)} 个文件",
+        f"审计：缺失 {summary['missing_on_disk']}，未加载语言树 {summary['orphan_lang_trees']}，"
+        f"同名冲突 {summary['same_rel_path_collisions']}，异义键 {summary['conflicting_keys']}",
+    ]
+    if sync["backup_dir"]:
+        lines.append(f"备份: {sync['backup_dir']}")
+    lines += [f"  · 未映射: {pkg}" for pkg in sync["unmapped"]]
+    return _emit(args, payload, lines)
+
+
 def cmd_sync_to_zh_pack(args: argparse.Namespace) -> int:
     """把提取结果同步进 LoadFolders 整合包（目标目录按 LoadFolders，文件名按 collision_map.json）。"""
     from extract.sync_to_zh_pack import run_sync
@@ -899,6 +953,21 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--zh-root", required=True, help="汉化包根目录（含 LoadFolders.xml）")
     p.add_argument("--manifest", default=None, help="extract_manifest.json（packageId 与输出目录对应）")
     p.set_defaults(func=cmd_sync_to_zh_pack)
+
+    p = sub.add_parser(
+        "extract-to-pack",
+        help="按启用列表批量提取→备份→同步进整合包→同名文件改名→审计（改名默认只预览）",
+    )
+    add_common(p)
+    p.add_argument("--modlist", required=True, help="ModsConfig.xml 或 RimSort modlist XML")
+    p.add_argument("--zh-root", required=True, help="汉化包根目录（含 LoadFolders.xml）")
+    p.add_argument("--version", required=True, help="游戏版本目录，如 1.7")
+    p.add_argument("--output", default=None, help="提取输出目录；省略则 .cache/pack_extract/<版本>_<时间戳>")
+    p.add_argument("--filter-regex", default=None, help="packageId 过滤正则；省略用默认 RJW 系列，'' 不过滤")
+    p.add_argument("--language", default=None, help="语言目录名，默认取配置中的中文语言")
+    p.add_argument("--apply-renames", action="store_true", help="执行同名文件改名；不加只预览")
+    p.add_argument("--no-backup", action="store_true", help="同步前不备份整合包")
+    p.set_defaults(func=cmd_extract_to_pack)
 
     p = sub.add_parser("doctor", help="环境自检（Python 依赖、配置、术语表、Java/Maven、翻译器 jar）")
     add_common(p)

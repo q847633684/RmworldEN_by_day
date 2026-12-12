@@ -51,6 +51,7 @@ if str(project_root) not in sys.path:
 # 统一导入项目内部模块（避免分散导入导致的分组问题）
 from batch.handler import handle_batch
 from extract.batch_extract import handle_batch_vanilla_extract
+from extract.pack_pipeline import handle_extract_to_pack
 from full_pipeline.handler import handle_batch_full_pipeline
 from corpus.handler import handle_corpus
 from extract import handle_extract
@@ -145,6 +146,9 @@ def main():
                     wait_for_user_input("按回车返回主菜单...")
                 elif sub == "2":
                     handle_batch_vanilla_extract()
+                    wait_for_user_input("按回车返回主菜单...")
+                elif sub == "3":
+                    handle_extract_to_pack()
                     wait_for_user_input("按回车返回主菜单...")
                 elif sub != "b":
                     ui.print_warning("无效选项")

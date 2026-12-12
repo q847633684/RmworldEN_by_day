@@ -195,6 +195,34 @@ def test_sync_uses_load_folders_and_collision_map(tmp_path):
     assert not (pack / "1.7/ModA/Sub").exists()
 
 
+def test_finish_pack_sync_backs_up_syncs_and_renames(tmp_path):
+    from extract.pack_pipeline import finish_pack_sync
+
+    pack = _make_pack(tmp_path / "pack")
+    _write(pack, ".git/objects/x.xml", {"G": "git"})
+    extract = tmp_path / "extract"
+    _write(extract, f"b.pkg/Languages/{LANG}/Keyed/Settings.xml", {"K4": "New key"})
+    _write(extract, f"zz.unknown/Languages/{LANG}/Keyed/Z.xml", {"Z": "Zed"})
+
+    preview = finish_pack_sync(extract, pack, language=LANG, backup_base=tmp_path / "bk")
+    assert preview["renames"]["mode"] == "dry-run" and preview["renames"]["rename_count"] == 2
+    assert preview["sync"]["unmapped"] == ["zz.unknown"]
+    backup = Path(preview["sync"]["backup_dir"])
+    assert (backup / "LoadFolders.xml").is_file() and not (backup / ".git").exists()
+
+    done = finish_pack_sync(extract, pack, language=LANG, apply_renames=True, backup=False)
+    assert done["renames"]["rename_count"] == 2
+    assert done["audit_summary"]["same_rel_path_collisions"] == 0
+    assert "K4" in (pack / f"1.6/ModB/Languages/{LANG}/Keyed/Settings__ModB.xml").read_text(encoding="utf-8")
+
+
+def test_modlist_filter_skips_excluded_packages():
+    from extract.batch_extract_modlist import DEFAULT_RJW_FILTER, filter_package_ids
+
+    kept = filter_package_ids(["rim.job.world", "rim.job.world.pe", "rjw.quirks", "other.mod"], DEFAULT_RJW_FILTER)
+    assert kept == ["rim.job.world", "rjw.quirks"]
+
+
 def test_scan_and_check_skip_git_dirs(tmp_path):
     from batch.checks import check_chinese_translations
     from batch.untranslated import scan_untranslated

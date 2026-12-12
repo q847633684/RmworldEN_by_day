@@ -107,14 +107,14 @@ def resolve_mods(
     return resolved, missing
 
 
-def run_batch(
+def extract_from_modlist(
     modlist: str,
     output: str,
     version: str,
     filter_regex: Optional[str],
     mod_roots: Sequence[str],
-    workers: int = 1,
-) -> int:
+) -> Dict[str, object]:
+    """按启用列表顺序提取，最后写 extract_manifest.json（只列成功的模组，safeName 为实际输出目录名）。"""
     package_ids = filter_package_ids(parse_active_package_ids(modlist), filter_regex)
     index = build_package_index(mod_roots)
     resolved, missing = resolve_mods(package_ids, index)
@@ -133,29 +133,11 @@ def run_batch(
 
     out_base = Path(output)
     out_base.mkdir(parents=True, exist_ok=True)
-    manifest = {
-        "modlist": modlist,
-        "version": version,
-        "mods": [
-            {
-                "packageId": pkg,
-                "path": path,
-                "name": name,
-                "safeName": sanitize_mod_name_for_path(name)
-                or sanitize_mod_name_for_path(pkg),
-            }
-            for pkg, path, name in resolved
-        ],
-        "missing": missing,
-    }
-    (out_base / "extract_manifest.json").write_text(
-        json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8"
-    )
 
     from extract.workflow.handler import handle_extract
 
-    ok_n = 0
-    fail_n = 0
+    extracted: List[Dict[str, str]] = []
+    failed: List[Dict[str, str]] = []
     seen_safe: Dict[str, str] = {}
     for pkg, path, name in resolved:
         safe = sanitize_mod_name_for_path(name) or sanitize_mod_name_for_path(pkg)
@@ -175,18 +157,46 @@ def run_batch(
                 batch_output_dir=out_dir,
                 batch_version=version,
             )
-            if ret is None:
-                fail_n += 1
-                ui.print_warning(f"无提取结果: {name}")
-            else:
-                ok_n += 1
-                ui.print_success(f"完成: {name} → {out_dir}")
+            error = None if ret is not None else "无提取结果"
         except Exception as exc:  # pylint: disable=broad-except
-            fail_n += 1
-            ui.print_error(f"失败: {name}: {exc}")
+            error = str(exc)
+        if error:
+            failed.append({"packageId": pkg, "name": name, "error": error})
+            ui.print_warning(f"失败: {name}: {error}")
+        else:
+            extracted.append({"packageId": pkg, "path": path, "name": name, "safeName": safe})
+            ui.print_success(f"完成: {name} → {out_dir}")
 
-    ui.print_success(f"完成: 成功 {ok_n}，失败/空 {fail_n}")
-    return 0 if fail_n == 0 else 1
+    manifest_path = out_base / "extract_manifest.json"
+    manifest_path.write_text(
+        json.dumps(
+            {"modlist": modlist, "version": version, "mods": extracted,
+             "missing": missing, "failed": failed},
+            ensure_ascii=False, indent=2,
+        ),
+        encoding="utf-8",
+    )
+    ui.print_success(f"完成: 成功 {len(extracted)}，失败/空 {len(failed)}")
+    return {
+        "output": str(out_base),
+        "manifest_path": str(manifest_path),
+        "success": len(extracted),
+        "mods": extracted,
+        "failed": failed,
+        "missing": missing,
+    }
+
+
+def run_batch(
+    modlist: str,
+    output: str,
+    version: str,
+    filter_regex: Optional[str],
+    mod_roots: Sequence[str],
+    workers: int = 1,
+) -> int:
+    result = extract_from_modlist(modlist, output, version, filter_regex, mod_roots)
+    return 0 if not result["failed"] else 1
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:

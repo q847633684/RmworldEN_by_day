@@ -39,6 +39,7 @@ Non-interactive CLI for RimWorld localization tasks. All commands live in `cli.p
 | `pack-audit` | `--root DIR` | `--language L` | `missing_on_disk`, `orphan_lang_trees`, `root_languages_present`, `same_rel_path_collisions`, `conflicting_keys`, `sync_map_drift` |
 | `resolve-filename-collisions` | `--root DIR` | `--language L`, `--apply` | `renames`, `skipped`, `map_path` |
 | `sync-to-zh-pack` | `--extract-root DIR`, `--zh-root DIR` | `--manifest FILE` | `mods`, `report_path` |
+| `extract-to-pack` | `--modlist FILE`, `--zh-root DIR`, `--version V` | `--output DIR`, `--filter-regex RE`, `--apply-renames`, `--no-backup` | `extract`, `backup_dir`, `unmapped`, `new_key_count`, `rename_count`, `audit_summary` |
 | `merge-lang-tree` | `--root DIR`, `--from REL`, `--to REL` | `--language L`, `--keep-source`, `--apply` | `copy_files`, `merge_files`, `conflicts`, `deleted` |
 
 ## Tests

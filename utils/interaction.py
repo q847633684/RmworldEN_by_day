@@ -126,9 +126,16 @@ def show_extract_submenu() -> Optional[str]:
     ui.print_header("提取模板")
     ui.print_menu_item("1", "单次提取", "单个模组提取翻译模板并生成 CSV", ui.Icons.TEMPLATE, compact=True)
     ui.print_menu_item("2", "批量提取", "批量提取 Vanilla 前缀模组", ui.Icons.BATCH, compact=True)
+    ui.print_menu_item(
+        "3",
+        "批量提取并同步到整合包",
+        "按启用列表提取→备份→同步→同名文件改名→审计",
+        ui.Icons.BATCH,
+        compact=True,
+    )
     ui.print_menu_item("b", "返回主菜单", "", ui.Icons.BACK, compact=True)
     ui.print_separator()
-    result = safe_input(ui.get_input_prompt("请选择", options="1 / 2 / b"), "b")
+    result = safe_input(ui.get_input_prompt("请选择", options="1 / 2 / 3 / b"), "b")
     return (result or "b").strip().lower()
 
 
