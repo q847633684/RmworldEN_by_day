@@ -9,6 +9,7 @@ Non-interactive CLI for RimWorld localization tasks. All commands live in `cli.p
 - `--json` guarantees pure JSON on `stdout` (including arg errors); progress/logs go to `stderr`.
 - Exit codes: `0` success, `1` error / check failed, `2` invalid CLI args.
 - Windows PowerShell: use `;` instead of `&&`.
+- LoadFolders packs (e.g. rjw-zh): never `aggregate`; the version tree (`1.6/`, `1.7/`) is the source of truth. Use `pack-audit`, `resolve-filename-collisions`, and `sync-to-zh-pack` (reads `collision_map.json` + `LoadFolders.xml`).
 
 ## Command Table
 
@@ -36,6 +37,10 @@ Non-interactive CLI for RimWorld localization tasks. All commands live in `cli.p
 | `translate` | `--csv FILE` | `--out FILE`, `--engine auto\|java\|python` | `ok`, `output` |
 | `restore-placeholders` | `--csv FILE` | — | `ok`, `restored_count` |
 | `repair` | `--folder DIR` | `--language L` | `fixed_count` |
+| `pack-audit` | `--root DIR` | `--language L` | `missing_on_disk`, `orphan_lang_trees`, `root_languages_present`, `same_rel_path_collisions`, `conflicting_keys`, `sync_map_drift` |
+| `resolve-filename-collisions` | `--root DIR` | `--language L`, `--apply` | `renames`, `skipped`, `map_path` |
+| `sync-to-zh-pack` | `--extract-root DIR`, `--zh-root DIR` | `--manifest FILE` | `mods`, `report_path` |
+| `merge-lang-tree` | `--root DIR`, `--from REL`, `--to REL` | `--language L`, `--keep-source`, `--apply` | `copy_files`, `merge_files`, `conflicts`, `deleted` |
 
 ## Tests
 

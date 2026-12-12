@@ -149,6 +149,12 @@ def cmd_aggregate(args: argparse.Namespace) -> int:
         "definjected_files": def_count,
     }
     lines = [f"汇总完成：Keyed {keyed_count} 个文件，DefInjected {def_count} 个文件"]
+    if (Path(args.root) / "LoadFolders.xml").is_file():
+        payload["warning"] = (
+            "该目录有 LoadFolders.xml（整合包）：版本树才是加载源，根目录 Languages/ 汇总副本会与版本树重复加载。"
+            "请删除汇总产物，改用 pack-audit / resolve-filename-collisions。"
+        )
+        lines.append(f"警告: {payload['warning']}")
 
     if args.check:
         report = check_chinese_translations(args.root, language=args.language)
@@ -517,6 +523,118 @@ def cmd_restore(args: argparse.Namespace) -> int:
     return _emit(args, payload, lines)
 
 
+def _language(args: argparse.Namespace) -> str:
+    from user_config import UserConfigManager
+
+    return args.language or UserConfigManager.get_instance().language_config.get_default_cn_language()
+
+
+def cmd_pack_audit(args: argparse.Namespace) -> int:
+    """LoadFolders 整合包结构审计：缺失路径、死副本、根 Languages、同名冲突、异义键、同步映射漂移。"""
+    from batch.pack_layout import audit_pack
+
+    err = _require_dir(args.root, "汉化包根目录")
+    if err:
+        return _fail(args, err, "pack-audit")
+    result = _call(args, audit_pack, args.root, language=_language(args))
+    if not result.get("load_folders"):
+        return _fail(args, result.get("error", "不是 LoadFolders 整合包"), "pack-audit")
+    payload = {"command": "pack-audit", "root": args.root, **result}
+    lines = [
+        f"版本块 {', '.join(result['versions'])}，加载条目 {result['loaded_entry_count']} 个",
+        f"缺失路径 {len(result['missing_on_disk'])}，未加载语言树 {len(result['orphan_lang_trees'])}，"
+        f"根目录 Languages {'存在' if result['root_languages_present'] else '无'}",
+        f"同相对路径冲突 {result['same_rel_path_collision_count']} 组，异义键 {result['conflicting_keys_count']} 个，"
+        f"同步映射漂移 {len(result['sync_map_drift'])} 个，collision_map 问题 {len(result['collision_map_issues'])} 个",
+    ]
+    for m in result["missing_on_disk"]:
+        lines.append(f"  · 缺失 v{m['version']}: {m['path']}")
+    for o in result["orphan_lang_trees"]:
+        lines.append(f"  · 未加载: {o['path']}（{o['xml_files']} 个 XML）")
+    for g in result["same_rel_path_collisions"]:
+        roots = ", ".join(f"{f['content_root']}({f['key_count']})" for f in g["files"])
+        lines.append(f"  · 冲突 v{g['version']} {g['rel']}: {roots}；共享键 {g['shared_keys_count']}")
+    return _emit(args, payload, lines)
+
+
+def cmd_resolve_collisions(args: argparse.Namespace) -> int:
+    """同相对路径冲突文件在各内容根内改唯一名，并写 collision_map.json（默认 dry-run）。"""
+    from batch.pack_layout import resolve_filename_collisions
+
+    err = _require_dir(args.root, "汉化包根目录")
+    if err:
+        return _fail(args, err, "resolve-filename-collisions")
+    result = _call(
+        args, resolve_filename_collisions, args.root, language=_language(args), apply=args.apply
+    )
+    if "error" in result:
+        return _fail(args, result["error"], "resolve-filename-collisions")
+    payload = {"command": "resolve-filename-collisions", "root": args.root, **result}
+    lines = [
+        f"{'改名' if args.apply else '预览(dry-run)'}：冲突 {result['collision_group_count']} 组，"
+        f"改名 {result['rename_count']} 个文件，跳过 {len(result['skipped'])} 个"
+    ]
+    lines += [f"  · {r['from']} -> {r['to']}" for r in result["renames"]]
+    lines += [f"  · 跳过 {s['file']}: {s['reason']}" for s in result["skipped"]]
+    if args.apply and result["rename_count"]:
+        lines.append(f"映射: {result['map_path']}")
+    return _emit(args, payload, lines)
+
+
+def cmd_merge_lang_tree(args: argparse.Namespace) -> int:
+    """把未加载的语言树并入已加载内容根（已有中文优先），再删除源树（默认 dry-run）。"""
+    from batch.pack_layout import merge_lang_tree
+
+    err = _require_dir(args.root, "汉化包根目录")
+    if err:
+        return _fail(args, err, "merge-lang-tree")
+    result = _call(
+        args, merge_lang_tree, args.root, args.from_root, args.to_root,
+        language=_language(args), apply=args.apply, delete_source=not args.keep_source,
+    )
+    if not result.get("ok"):
+        return _fail(args, result.get("error", "合并失败"), "merge-lang-tree")
+    payload = {"command": "merge-lang-tree", "root": args.root, **result}
+    lines = [
+        f"{'合并' if args.apply else '预览(dry-run)'}：{result['from']} -> {result['to']}",
+        f"整份复制 {len(result['copy_files'])} 个，按 key 合并 {len(result['merge_files'])} 个，"
+        f"中文冲突 {result['conflict_count']} 条（保留目标）",
+    ]
+    lines += [f"  · 冲突 {c['file']} {c['key']}: 保留「{c['kept_target']}」 舍弃「{c['dropped_source']}」"
+              for c in result["conflicts"]]
+    if result["deleted"]:
+        lines.append(f"已删除: {', '.join(result['deleted'])}")
+    return _emit(args, payload, lines)
+
+
+def cmd_sync_to_zh_pack(args: argparse.Namespace) -> int:
+    """把提取结果同步进 LoadFolders 整合包（目标目录按 LoadFolders，文件名按 collision_map.json）。"""
+    from extract.sync_to_zh_pack import run_sync
+
+    err = _require_dir(args.extract_root, "提取输出根目录") or _require_dir(args.zh_root, "汉化包根目录")
+    if err:
+        return _fail(args, err, "sync-to-zh-pack")
+    result = _call(args, run_sync, Path(args.extract_root), Path(args.zh_root), manifest=args.manifest)
+    mods = result["mods"]
+    unmapped = [m["packageId"] for m in mods if m["status"] != "ok"]
+    payload = {
+        "ok": True,
+        "command": "sync-to-zh-pack",
+        "zh_root": args.zh_root,
+        "unmapped": unmapped,
+        **result,
+    }
+    lines = [
+        f"{m['packageId']} -> {m.get('zh_folder')} [{m.get('folder_source')}] "
+        f"files={m.get('files', 0)} kept={m.get('kept', 0)} filled={m.get('filled', 0)} new={m.get('new_count', 0)}"
+        for m in mods if m["status"] == "ok"
+    ]
+    if unmapped:
+        lines.append(f"未映射（跳过）: {', '.join(unmapped)}")
+    lines.append(f"新增键 {result['new_key_count']} 个；报告 {result['report_path']}")
+    return _emit(args, payload, lines)
+
+
 def cmd_doctor(args: argparse.Namespace) -> int:
     """环境自检：Python 依赖、配置、术语表、Java/Maven、翻译器 jar 等。"""
     from batch.doctor import run_doctor
@@ -719,7 +837,10 @@ def build_parser() -> argparse.ArgumentParser:
     def add_common(p: argparse.ArgumentParser) -> None:
         p.add_argument("--json", action="store_true", help="结果以 JSON 输出到 stdout")
 
-    p = sub.add_parser("aggregate", help="汇总中文翻译到根目录（同名文件加序号，不覆盖）")
+    p = sub.add_parser(
+        "aggregate",
+        help="汇总中文翻译到根目录（仅限无 LoadFolders.xml 的扁平包；整合包请勿使用）",
+    )
     add_common(p)
     p.add_argument("--root", required=True, help="批量导出根目录（含各模组子目录）")
     p.add_argument("--versions", nargs="+", metavar="VER", help="只汇总这些版本目录，如 1.7 1.6；省略则汇总全部")
@@ -814,6 +935,42 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--backup-dir", default=None, help="指定备份目录；省略则取最新一次备份")
     p.add_argument("--apply", action="store_true", help="真正覆盖还原；不加只预览")
     p.set_defaults(func=cmd_restore)
+
+    p = sub.add_parser("pack-audit", help="LoadFolders 整合包结构审计（死副本、同名冲突、异义键、映射漂移）")
+    add_common(p)
+    p.add_argument("--root", required=True, help="汉化包根目录（含 LoadFolders.xml）")
+    p.add_argument("--language", default=None, help="语言目录名，默认取配置中的中文语言")
+    p.set_defaults(func=cmd_pack_audit)
+
+    p = sub.add_parser(
+        "resolve-filename-collisions",
+        help="同相对路径冲突文件在各内容根内改唯一名并记录 collision_map.json（默认 dry-run）",
+    )
+    add_common(p)
+    p.add_argument("--root", required=True, help="汉化包根目录（含 LoadFolders.xml）")
+    p.add_argument("--language", default=None, help="语言目录名，默认取配置中的中文语言")
+    p.add_argument("--apply", action="store_true", help="真正改名；不加只预览")
+    p.set_defaults(func=cmd_resolve_collisions)
+
+    p = sub.add_parser("merge-lang-tree", help="把未加载的语言树并入已加载内容根并删除源树（默认 dry-run）")
+    add_common(p)
+    p.add_argument("--root", required=True, help="汉化包根目录")
+    p.add_argument("--from", dest="from_root", required=True, help="源内容根（相对包根），如 1.6/RJWPE/Ideology")
+    p.add_argument("--to", dest="to_root", required=True, help="目标内容根（LoadFolders 中的路径），如 1.6/RJWPE/1.6/Ideology")
+    p.add_argument("--language", default=None, help="语言目录名，默认取配置中的中文语言")
+    p.add_argument("--keep-source", action="store_true", help="合并后保留源语言树")
+    p.add_argument("--apply", action="store_true", help="真正合并；不加只预览")
+    p.set_defaults(func=cmd_merge_lang_tree)
+
+    p = sub.add_parser(
+        "sync-to-zh-pack",
+        help="把提取结果同步进整合包（保留已有中文；目录按 LoadFolders，文件名按 collision_map.json）",
+    )
+    add_common(p)
+    p.add_argument("--extract-root", required=True, help="提取输出根目录（子目录名 = packageId，或配合 --manifest）")
+    p.add_argument("--zh-root", required=True, help="汉化包根目录（含 LoadFolders.xml）")
+    p.add_argument("--manifest", default=None, help="extract_manifest.json（packageId 与输出目录对应）")
+    p.set_defaults(func=cmd_sync_to_zh_pack)
 
     p = sub.add_parser("doctor", help="环境自检（Python 依赖、配置、术语表、Java/Maven、翻译器 jar）")
     add_common(p)

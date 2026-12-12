@@ -43,6 +43,7 @@ TODO_GLOB = "todo_*.tsv"
 HINTS_GLOB = "hints_*.json"
 ZH_GLOB = "zh_*.tsv"
 DEFAULT_CHUNK_SIZE = 250
+IGNORED_DIRS = {".git", ".git-rewrite", ".vs", ".vscode", "__pycache__"}
 MAX_LISTED_MISMATCHES = 50
 
 
@@ -61,6 +62,8 @@ def _translation_xml_files(
     result: List[Path] = []
     for xml_file in sorted(root.rglob("*.xml")):
         parts = xml_file.relative_to(root).parts
+        if any(p in IGNORED_DIRS for p in parts):
+            continue
         for i in range(len(parts) - 2):
             if i == 0 and parts[0] == "Languages" and not include_root:
                 break

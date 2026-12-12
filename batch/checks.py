@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 MAX_LISTED_DIFFERENT_KEYS = 50
+IGNORED_DIRS = {".git", ".git-rewrite", ".vs", ".vscode", "__pycache__"}
 
 
 def _find_lang_dirs(root: Path, lang: str, recursive: bool) -> List[Path]:
@@ -21,7 +22,7 @@ def _find_lang_dirs(root: Path, lang: str, recursive: bool) -> List[Path]:
         return [d] if d.is_dir() else []
     found: List[Path] = []
     for lp in sorted(root.rglob("Languages")):
-        if not lp.is_dir():
+        if not lp.is_dir() or any(p in IGNORED_DIRS for p in lp.relative_to(root).parts):
             continue
         d = lp / lang
         if d.is_dir():

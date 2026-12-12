@@ -45,12 +45,12 @@ custom_terms:
     chinese: 怪癖
     context: RJW Quirks
     priority: high
-    note: RJW 独立特性系统
+    note: RJW 独立特性系统；禁用：特质（特质=Trait）
   - english: quirks
     chinese: 怪癖
     context: RJW Quirks
     priority: high
-    note: RJW 独立特性系统
+    note: RJW 独立特性系统；禁用：特质（特质=Trait）
   - english: Red Wings
     chinese: 经血癖
     context: RJW Menstruation

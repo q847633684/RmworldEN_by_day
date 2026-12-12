@@ -69,9 +69,29 @@ Rules:
 4. `python cli.py apply-tsv --work-dir "<work>" --root "<pack>" --strict --apply --json`. Originals are backed up to `<work>/backup/<timestamp>/`.
 5. `python cli.py check --root "<pack>" --recursive --json` to verify all version-tree XMLs (without `--recursive`, `check` only inspects root `<pack>/Languages/<lang>` and returns `ok: false` if 0 XMLs found).
 
+## LoadFolders Packs (e.g. rjw-zh) — Version Tree Is the Source of Truth
+
+A pack with a root `LoadFolders.xml` loads `1.6/<mod>/...` and `1.7/<mod>/...` content roots per game version and `IfModActive`.
+
+- **Never run `aggregate` on such a pack.** A root `Languages/` copy duplicates every key and is not part of the pipeline. If one exists, `pack-audit` reports it (`root_languages_present`).
+- **Same relative path in two co-loaded content roots** (e.g. three `Keyed/SettingsKeys.xml` under `1.6/RJW`, `1.6/privacy-please`, `1.6/rjw-quirks`): only one file wins in game. Fix with `resolve-filename-collisions` (renames to `SettingsKeys__<root-slug>.xml` inside each content root and records `collision_map.json` at the pack root). Never rename by hand.
+- **Extraction is unaffected** (English mods keep original names). **Syncing must go through `sync-to-zh-pack`**, which reads `collision_map.json` and the pack's `LoadFolders.xml` to find target folders. Do not run `extract/sync_to_zh_pack.py` with an outdated map.
+- Pipeline: `extract` → `sync-to-zh-pack` → `resolve-filename-collisions` (if `pack-audit` shows collisions) → `scan-untranslated` → `apply-tsv` → `check --recursive` + `pack-audit`.
+- New mod checklist: add its `<li>` to `LoadFolders.xml` (both `v1.6` and `v1.7` when applicable), then `pack-audit` must show no `missing_on_disk`, no `orphan_lang_trees`, no `same_rel_path_collisions`.
+- `conflicting_keys` (same key, different translations across co-loaded roots) are terminology issues: unify the value in every file and record the term with `glossary set`.
+
+| Command | Required args | Optional args | Key JSON fields |
+|---|---|---|---|
+| `pack-audit` | `--root DIR` | `--language LANG` | `ok`, `load_folders`, `versions[]`, `missing_on_disk[]`, `orphan_lang_trees[]`, `root_languages_present`, `same_rel_path_collisions[]`, `conflicting_keys_count`, `conflicting_keys[]`, `sync_map_drift[]`, `collision_map_issues[]` |
+| `resolve-filename-collisions` | `--root DIR` | `--language LANG` `--apply` (omit = dry-run) | `renames[{from,to}]`, `skipped[]`, `map_path` |
+| `sync-to-zh-pack` | `--extract-root DIR` `--zh-root DIR` | `--manifest FILE` | `mods[{packageId,status,zh_folder,folder_source,files,kept,filled,new_count}]`, `report_path` |
+| `merge-lang-tree` | `--root DIR` `--from REL` `--to REL` | `--language LANG` `--keep-source` `--apply` (omit = dry-run) | `copy_files[]`, `merge_files[]`, `conflict_count`, `conflicts[]` (target Chinese kept), `resolved_aggregated`, `deleted[]` |
+
+Orphan trees: `pack-audit` lists each with `loaded_counterpart`. When it is set, preview `merge-lang-tree --from <content_root> --to <loaded_counterpart>`, report `conflicts` to the user, then `--apply`. When it is `null`, the folder is missing from `LoadFolders.xml`: look up the condition in the source mod's own `LoadFolders.xml` before adding an entry.
+
 ## Semantics & Edge Cases
 
-- `aggregate`: copies submod `Languages/<lang>/{Keyed,DefInjected}/*.xml` into `<root>/Languages/<lang>/`, auto-numbering collisions (`a.xml`, `a1.xml`). Safe to re-run. Without `--versions`: scans root + all version dirs. With `--versions 1.7`: scans ONLY `1.7/` unless `--include-root`.
+- `aggregate`: only for flat packs without `LoadFolders.xml` (returns a `warning` otherwise). Copies submod `Languages/<lang>/{Keyed,DefInjected}/*.xml` into `<root>/Languages/<lang>/`, auto-numbering collisions (`a.xml`, `a1.xml`). Safe to re-run. Without `--versions`: scans root + all version dirs. With `--versions 1.7`: scans ONLY `1.7/` unless `--include-root`.
 - `import-template`: if `--mod-dir` omitted, infers from `--csv` parent.
 - `extract`: uses batch defaults (smart data source; `merge` if output exists else `new`). Does NOT generate `LoadFolders.xml`.
 - `migrate`: default overwrites existing entries and uses scope mapping. `--only-fill-empty` keeps existing; `--flat` matches by key only.
@@ -84,7 +104,7 @@ Rules:
    - `ok: false` (`parse_errors` or `xml_files == 0`): MUST report.
    - `duplicate_keys_same_value > 0`: mention count briefly.
    - `duplicate_keys_different_value_count > 0`: list keys + differing values and **ask user** whether to unify or keep.
-   - If both `<root>/Languages` and version dirs (e.g. `1.7/`) exist: remind user to watch for duplicate load warnings in-game.
+   - If both `<root>/Languages` and version dirs (e.g. `1.7/`) exist in a LoadFolders pack: the root copy is redundant; propose deleting it after a backup.
 
 ## Editing XML & Translation Format Red Lines (auto-checked by `apply-tsv`)
 

@@ -17,14 +17,15 @@ from extract.utils.language_xml_io import (
     write_language_data,
 )
 
-# packageId -> rjw-zh 相对内容根（位于汉化包内）
+# packageId -> rjw-zh 相对内容根（位于汉化包内）。
+# 兜底表：优先按包内 LoadFolders.xml 推导（见 resolve_zh_folder），推导不到才用这里。
 PACKAGE_TO_ZH_FOLDER = {
     "rim.job.world": "1.6/RJW",
-    "ed86.rjw.whorebeds": "1.6/rjw-whorebeds",
+    "ed86.rjw.whorebeds": "1.7/rjw-whorebeds",
     "nugerumon.romancetweaksmoreoptions": "1.6/romance-tweaks-more-options",
     "vegapnk.cumpilation": "1.6/Cumpilation",
-    "eltoro.stretching": "1.6/rjw-elt-stretching",
-    "dord.nuditymattersmore": "1.6/nudity-matters-more",
+    "eltoro.stretching": "1.7/rjw-elt-stretching",
+    "dord.nuditymattersmore": "1.7/nudity-matters-more-combined-edition",
     "rjw.fb": "1.6/rjw-fb",
     "rjw.fc": "1.6/rjw-fc",
     "ed86.rjwinsects": "1.6/rjw-insects",
@@ -32,32 +33,35 @@ PACKAGE_TO_ZH_FOLDER = {
     "c0ffee.rimworld.animations": "1.6/Rimworld-Animations",
     "rjw.quirks": "1.6/rjw-quirks",
     "c0ffee.rjw.events": "1.6/rjw-events",
-    "otyoty.sizedapparel": "1.6/sized-apparel-zero",
+    "otyoty.sizedapparel": "1.7/sized-apparel-zero",
     "otyoty.sizedapparel.extended": "1.6/sized-apparel-extended",
     "abscon.privacy.please": "1.6/privacy-please",
     "rimworld.ekss.rjwex": "1.6/rjw-ex",
-    "vegapnk.rjw.genes": "1.6/rjw-genes",
+    "vegapnk.rjw.genes": "1.7/rjw-genes",
     "rjw.sexperience": "1.6/rjw-sexperience",
     "rjw.sexperience.ideology": "1.6/rjw-sexperience-ideology",
     "rjw.menstruation": "1.6/rjw-menstruation",
-    "hehehew.sizedapparelforslaves": "1.6/sized-apparel-for-slaves",
+    "hehehew.sizedapparelforslaves": "1.7/sized-apparel-for-slaves",
     "teacher.uap": "1.6/uap",
     "rim.job.world.pe": "1.6/RJWPE",
     "moth.rjw.flavor": "1.6/rjw-flavor-text",
-    "archersaiter.rjw.traits": "1.6/rjw-traits",
+    "archersaiter.rjw.traits": "1.7/rjw-traits",
     "asmr.rjw.racesupport": "1.6/rjw-race-support",  # 保留 1.6 Content / Mods 相对路径
     # 启用列表中有、旧包可能没有的新模组
-    "eltoro.sexreaction": "1.6/rjw-sexreaction",
-    "eltoro.sexreaction.si": "1.6/rjw-sexreaction-si",
+    "eltoro.sexreaction": "1.7/rjw-sexreaction",
+    "eltoro.sexreaction.si": "1.7/rjw-sexreaction-si",
     "euclidean.rjw.patches": "1.6/rjw-euclidean-patches",
-    "rjw.lifeanddeath.animations": "1.6/rjw-lifeanddeath-animations",
+    "rjw.lifeanddeath.animations": "1.7/rjw-lifeanddeath-animations",
     "tiantian.milkcum": "1.6/milkcum",
-    "eltoro.rjw.menstruation.resources": "1.6/rjw-menstruation-resources",
-    "eltoro.rjw.menstruation.fluids": "1.6/rjw-menstruation-fluids",
+    "eltoro.rjw.menstruation.resources": "1.7/rjw-menstruation-resources",
+    "eltoro.rjw.menstruation.fluids": "1.7/rjw-menstruation-fluids",
     "akaster.equalmilking": "1.6/equalmilking",
-    "rjw.gonadzreloaded": "1.6/rjw-gonadzreloaded",
-    "rjw.parasite": "1.6/rjw-parasite",
+    "rjw.gonadzreloaded": "1.7/rjw-gonadzreloaded",
+    "rjw.parasite": "1.7/rjw-parasite",
 }
+
+# packageId（小写）-> 目录：仅当 LoadFolders 推导结果不对时才在此显式指定
+PACKAGE_FOLDER_OVERRIDES: Dict[str, str] = {}
 
 
 def _local(tag: str) -> str:
@@ -359,7 +363,19 @@ def merge_file(
     return (kept, filled, len(merged), new_entries)
 
 
-def sync_mod(extract_mod_dir: Path, zh_folder: Path) -> Dict[str, object]:
+def sync_mod(
+    extract_mod_dir: Path,
+    zh_folder: Path,
+    zh_root: Optional[Path] = None,
+    loaded_index: Optional[Dict[str, str]] = None,
+    collision_lookup: Optional[Dict[Tuple[str, str, str], str]] = None,
+) -> Dict[str, object]:
+    """
+    zh_root + loaded_index：目标落在未加载内容根（如剥掉了版本号段）时改写到 LoadFolders 中的路径。
+    zh_root + collision_lookup：按 collision_map.json 把原名改写为包内唯一文件名。
+    """
+    from batch.pack_layout import map_collision_target, redirect_to_loaded
+
     stats: Dict[str, object] = {
         "files": 0,
         "kept": 0,
@@ -373,6 +389,9 @@ def sync_mod(extract_mod_dir: Path, zh_folder: Path) -> Dict[str, object]:
         dst = dest_lang_path(extract_mod_dir, src, zh_folder)
         if not dst:
             continue
+        if zh_root is not None:
+            dst = redirect_to_loaded(dst, zh_root, loaded_index or {})
+            dst = map_collision_target(dst, zh_root, collision_lookup or {})
         kept, filled, total, new_entries = merge_file(src, dst)
         stats["files"] = int(stats["files"]) + 1
         stats["kept"] = int(stats["kept"]) + kept
@@ -408,10 +427,43 @@ def main(argv: Optional[List[str]] = None) -> int:
     if not args.extract_root:
         ap.error("--extract-root is required unless --resolve-agg-only")
 
-    extract_root = Path(args.extract_root)
+    run_sync(Path(args.extract_root), zh_root, manifest=args.manifest)
+    return 0
+
+
+def resolve_zh_folder(
+    package_id: str, src_dir_name: str, load_folders: Dict[str, list]
+) -> Tuple[Optional[str], str]:
+    """返回 (汉化包内模组目录, 来源)：override > LoadFolders 推导 > 旧硬编码表。"""
+    from batch.pack_layout import derive_zh_folder
+
+    for key in (package_id.lower(), src_dir_name.lower()):
+        if key in PACKAGE_FOLDER_OVERRIDES:
+            return PACKAGE_FOLDER_OVERRIDES[key], "override"
+    if load_folders:
+        for key in (package_id, src_dir_name):
+            derived = derive_zh_folder(key, load_folders)
+            if derived:
+                return derived, "load_folders"
+    for key in (package_id.lower(), package_id, src_dir_name.lower()):
+        if key in PACKAGE_TO_ZH_FOLDER:
+            return PACKAGE_TO_ZH_FOLDER[key], "legacy_map"
+    return None, "unmapped"
+
+
+def run_sync(
+    extract_root: Path, zh_root: Path, manifest: Optional[str] = None
+) -> Dict[str, object]:
+    """把提取结果同步进汉化包；目标目录与文件名遵循包内 LoadFolders.xml 与 collision_map.json。"""
+    from batch.pack_layout import build_loaded_index, load_collision_lookup, parse_load_folders
+
+    load_folders = parse_load_folders(zh_root)
+    loaded_index = build_loaded_index(load_folders)
+    collision_lookup = load_collision_lookup(zh_root)
+
     mods: List[Tuple[str, Path]] = []
-    if args.manifest and Path(args.manifest).is_file():
-        data = json.loads(Path(args.manifest).read_text(encoding="utf-8"))
+    if manifest and Path(manifest).is_file():
+        data = json.loads(Path(manifest).read_text(encoding="utf-8"))
         for item in data.get("mods", []):
             pkg = item["packageId"]
             # 输出目录按 sanitize 后的模组名
@@ -430,16 +482,16 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     report = []
     for pkg, src_dir in mods:
-        folder = PACKAGE_TO_ZH_FOLDER.get(pkg.lower()) or PACKAGE_TO_ZH_FOLDER.get(pkg)
-        if not folder:
-            # 尝试用目录名当 packageId
-            folder = PACKAGE_TO_ZH_FOLDER.get(src_dir.name.lower())
+        folder, folder_source = resolve_zh_folder(pkg, src_dir.name, load_folders)
         if not folder:
             report.append({"packageId": pkg, "status": "skip_unmapped", "path": str(src_dir)})
             continue
-        dest = zh_root / folder.replace("/", "\\")
+        dest = zh_root.joinpath(*folder.split("/"))
         dest.mkdir(parents=True, exist_ok=True)
-        stats = sync_mod(src_dir, dest)
+        stats = sync_mod(
+            src_dir, dest, zh_root=zh_root,
+            loaded_index=loaded_index, collision_lookup=collision_lookup,
+        )
         new_entries = list(stats.pop("new_entries", []))
         resolved = stats.pop("resolved_agg", {})
         report.append(
@@ -447,6 +499,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                 "packageId": pkg,
                 "status": "ok",
                 "zh_folder": folder,
+                "folder_source": folder_source,
                 **stats,
                 "new_count": len(new_entries),
                 "new_entries": new_entries,
@@ -480,7 +533,12 @@ def main(argv: Optional[List[str]] = None) -> int:
     )
     print(f"Report: {out_report}")
     print(f"New keys: {len(new_only)} -> {new_path}")
-    return 0
+    return {
+        "mods": [{k: v for k, v in item.items() if k != "new_entries"} for item in report],
+        "report_path": str(out_report),
+        "new_keys_path": str(new_path),
+        "new_key_count": len(new_only),
+    }
 
 
 if __name__ == "__main__":
